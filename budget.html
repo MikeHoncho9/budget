@@ -76,17 +76,12 @@ const now=new Date(),ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2
 const MIN='2000-01';let M=ym(now)<MIN?MIN:ym(now);
 let rc=0,ed=null,selDay=0;const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
-const seedRules=()=>{if(S.rulesSeeded)return;S.rules=[['flexible account','own'],['bank**0000','own'],['money added via google pay','own'],['refund','dismiss'],['alice s','person'],['bob','person'],['j. smith','purchase','Eating out']].map(r=>({id:uid(),m:r[0],a:r[1],cat:r[2]}));S.rulesSeeded=1;save()};
-const seedBills=()=>{if(S.billsV==2)return;
-  const L=[['Rent',800,['rent']],['Family insurance',100,['family insurance']],['Gym',70,['gym']],['Phone',65,['phone'],1],['Wifi',52,['wifi'],1],['Car insurance',51,['car insurance']],['Revolut',10,['revolut']],['Spotify',23,['spotify']],['Disney+',16,['disney+','disney']]];
-  S.bills=S.bills.filter(b=>!(b.name=='Subscriptions'&&b.set===false));
-  L.forEach(([n,a,al,re])=>{let b=S.bills.find(b=>al.includes(b.name.toLowerCase()));if(!b){b={id:uid(),paid:{},day:1,nd:true};S.bills.push(b)}else if(b.set===false)b.nd=true;b.name=n;b.amt=a;b.set=true;if(re)b.re=true});
-  S.billsV=2;save()};
+const GENERIC_RULES=[['savings transfer','own'],['bank transfer','own'],['mobile wallet top-up','own'],['refund','dismiss'],['friend','person'],['family member','person'],['employer','salary'],['restaurant','purchase','Eating out']];
+const seedRules=()=>{if(S.rulesSeeded)return;S.rules=GENERIC_RULES.map(r=>({id:uid(),m:r[0],a:r[1],cat:r[2]}));S.rulesSeeded=1;save()};
 const migrate=()=>{if(S.mig>=4)return;S.rules=S.rules||[];S.cfg=S.cfg||{};if(S.cfg.cycle==null)S.cfg.cycle=true;
-  [['flexible account','own'],['bank**0000','own'],['money added via google pay','own'],['refund','dismiss'],['acme hr','salary'],['alice s','person'],['bob','person'],['j. smith','purchase','Eating out']].forEach(d=>{if(!S.rules.some(r=>r.m==d[0]))S.rules.push({id:uid(),m:d[0],a:d[1],cat:d[2]})});
-  S.bills.forEach(b=>{if(['Gym','Revolut','Spotify','Disney+'].includes(b.name))b.sub=true});
+  GENERIC_RULES.forEach(d=>{if(!S.rules.some(r=>r.m==d[0]))S.rules.push({id:uid(),m:d[0],a:d[1],cat:d[2]})});
   S.mig=4;save()};
-const seed=()=>{if(S.seeded)return;['Rent','Family insurance contribution','Gym','Phone','Wifi','Car insurance','Subscriptions'].forEach(n=>{if(!S.bills.some(b=>b.name.toLowerCase()==n.toLowerCase()))S.bills.push({id:uid(),name:n,amt:0,day:1,paid:{},set:false,re:n=='Phone'||n=='Wifi'})});S.seeded=1};
+const seed=()=>{if(S.seeded)return;['Rent','Insurance','Gym','Phone','Internet','Car insurance','Subscriptions'].forEach(n=>{if(!S.bills.some(b=>b.name.toLowerCase()==n.toLowerCase()))S.bills.push({id:uid(),name:n,amt:0,day:1,paid:{},set:false})});S.seeded=1};
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const eur=n=>(n<0?'-':'')+cs()+Math.abs(n).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const today=()=>now.toISOString().slice(0,10);
@@ -205,7 +200,7 @@ function settings(){
   <div class="card"><h2>Restore</h2><textarea id="rs" rows="4" placeholder="Paste a backup here"></textarea><div class="form" style="margin:8px 0 0"><button class="btn" data-a="restore">Restore backup</button></div><p class="mu" style="margin:6px 0 0;font-size:13px">Restoring replaces the data in this app.</p></div>
   <div class="card"><h2>Transactions as CSV</h2><textarea id="csv" readonly rows="4">${esc(csv)}</textarea><div class="form" style="margin:8px 0 0"><button class="btn g" data-a="copy" data-t="csv">Copy CSV</button></div></div>`;
 }
-const dcat=l=>{l=l.toLowerCase();return /usc|universal social/.test(l)?'USC':/prsi/.test(l)?'PRSI':/pension|future fund|prsa|avc/.test(l)?'Pension':/health|vhi|laya|irish life/.test(l)?'Health insurance':/tax|paye/.test(l)?'Income tax':'Other deductions'};
+const dcat=l=>{l=l.toLowerCase();return /usc|universal social/.test(l)?'USC':/prsi/.test(l)?'PRSI':/pension|prsa|avc/.test(l)?'Pension':/health|insurance/.test(l)?'Health insurance':/tax|paye/.test(l)?'Income tax':'Other deductions'};
 const PT={earning:'Earnings',deduction:'Deductions',employer:'Employer contributions',benefit:'Benefits in kind',net:'Net pay'},TY={earning:'Earning',deduction:'Deduction',employer:'Employer contribution',benefit:'Benefit in kind',net:'Net pay'};
 const IK={employer:'Employer',employee:'Employee',payDate:'Pay date',payPeriod:'Pay period',taxBasis:'Tax basis',taxCredits:'Tax credits',ytdGross:'Gross to date',ytdTax:'Tax to date',ytdNet:'Net to date'};
 function pay(){
@@ -291,7 +286,7 @@ function wealth(){
   const ms=[...new Set(Object.values(S.snap).flatMap(o=>Object.keys(o)))].sort();
   const hist=ms.map((m,i)=>{const t=S.acc.reduce((x,a)=>x+bal(a,m),0),pt=i?S.acc.reduce((x,a)=>x+bal(a,ms[i-1]),0):t;return{m,t,d:t-pt}}).reverse();
   return `<div class="grid"><div class="stat"><small>Total holdings to ${mname(M)}</small><b class="pos">${eur(tot)}</b></div>${Object.entries(KINDS).map(([k,l])=>`<div class="stat"><small>${l}</small><b>${eur(S.acc.filter(a=>a.kind==k).reduce((t,a)=>t+bal(a,M),0))}</b></div>`).join('')}</div>
-  <div class="card"><h2>Add account</h2><div class="form">${I('name','Name (e.g. Revolut savings)')}${SEL('kind',Object.entries(KINDS))}<button class="btn" data-a="addacc">Add</button></div></div>
+  <div class="card"><h2>Add account</h2><div class="form">${I('name','Name (e.g. Savings account)')}${SEL('kind',Object.entries(KINDS))}<button class="btn" data-a="addacc">Add</button></div></div>
   <div class="card"><h2>Balances at ${mname(M)}</h2><p class="mu" style="margin:0 0 6px">Enter each balance for the month. A month you leave blank carries forward the last balance you entered.</p>${S.acc.length?S.acc.map(a=>`<div class="row"><div class="d"><input data-a="aname" data-id="${a.id}" value="${esc(a.name)}" title="Account name" style="width:100%"><select data-a="akind" data-id="${a.id}" style="width:100%;margin-top:4px">${Object.entries(KINDS).map(([k,l])=>`<option value="${k}" ${a.kind==k?'selected':''}>${l}</option>`).join('')}</select></div><input type="number" step="0.01" style="flex:0 1 130px" data-a="snap" data-id="${a.id}" value="${(S.snap[a.id]||{})[M]??''}" placeholder="${bal(a,M)}">${del('acc',a.id)}</div>`).join(''):empty('Add an account to start.')}</div>
   <div class="card sp"><h2>Edit balances by month</h2>${S.acc.length?`<div style="overflow-x:auto"><table class="tb"><tr><th>Month</th>${S.acc.map(a=>`<th>${esc(a.name)}</th>`).join('')}</tr>${[...new Set([...ms,M])].sort().reverse().map(m=>`<tr><td>${mname(m)}</td>${S.acc.map(a=>`<td><input class="sm w" type="number" step="0.01" data-a="snapm" data-id="${a.id}" data-m="${m}" value="${(S.snap[a.id]||{})[m]??''}" placeholder="${bal(a,m)}"></td>`).join('')}</tr>`).join('')}</table></div>`:empty('Add an account first.')}</div>
   <div class="card"><h2>History</h2>${hist.length?hist.map(h=>`<div class="row"><div class="d">${mname(h.m)}</div><span class="${h.d<0?'neg':'pos'}">${h.d?(h.d>0?'+':'')+eur(h.d):''}</span><span class="amt">${eur(h.t)}</span></div>`).join(''):empty('No balances yet.')}</div>`;
@@ -374,6 +369,6 @@ document.addEventListener('change',e=>{
   save();draw();
 });
 if(cyc())M=cur();
-if(localStorage.getItem(K))migrate();else{seed();seedRules();seedBills();migrate()}
+if(localStorage.getItem(K))migrate();else{seed();seedRules();migrate()}
 draw();
 </script></body></html>
