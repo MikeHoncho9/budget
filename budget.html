@@ -72,7 +72,7 @@ textarea{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padd
 .cal{gap:8px}.dc{min-height:112px;padding:7px}.dn{font-size:13px}.ch{font-size:12px;padding:2px 6px}.dh{font-size:12px}}
 @media(min-width:1500px){main{max-width:1440px}}</style></head><body><div class="app"><aside class="sb"><div class="brand">budget<span>.</span></div><nav id="nav"></nav></aside><main><div class="top"><div><h1 id="pt"></h1><div class="mu" id="ps"></div></div><div class="mo"><button class="ar" id="pmb" data-a="pm" aria-label="Previous month">‹</button><div class="ml" id="mlabel" data-a="today" title="Jump to this month"></div><button class="ar" data-a="nm" aria-label="Next month">›</button></div></div><div id="v"></div></main></div>
 <script>
-const K='budget-v1',TABS=[['ov','🏠 Overview'],['cal','📅 Calendar'],['ins','📊 Insights'],['bills','🔁 Bills'],['tx','💸 Money'],['pay','🧾 Payslip'],['owed','🤝 Owed'],['exp','🧳 Expenses'],['wealth','🏦 Wealth'],['stmt','📥 Import'],['bud','🎯 Budgets'],['goal','🏁 Goals'],['set','⚙️ Settings']];
+const K='budget-v1',TABS=[['ov','🏠 Overview'],['cal','📅 Calendar'],['ins','📊 Insights'],['bills','🔁 Bills'],['tx','💸 Money'],['pay','🧾 Payslip'],['owed','🤝 Owed'],['exp','🧳 Expenses'],['wealth','🏦 Wealth'],['stmt','📥 Import'],['bud','🎯 Budgets'],['goal','🏁 Goals'],['house','🏡 House'],['trips','✈️ Trips'],['set','⚙️ Settings']];
 let S={tx:[],bills:[],owed:[],exp:[],pay:{},acc:[],snap:{}},tab='ov',msg='';
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 const now=new Date(),ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
@@ -180,7 +180,7 @@ const cur=()=>{const c=mOf(today());return c<MIN?MIN:c};
 const fdm=d=>new Date(d+'T12:00:00').toLocaleDateString('en-IE',{day:'numeric',month:'short'});
 const rng=()=>{const w=win(M);return fdm(w[0])+' – '+fdm(w[1])},paydayOf=m=>cyc()?pdate(prevM(m)):pdate(m);
 const SYM={EUR:'€',GBP:'£',USD:'$'},cs=()=>SYM[(S.cfg||{}).cur]||'€';
-const SUB={ov:'A clearer picture of your money.',cal:'See what is due and when.',ins:'Charts and plain-English takeaways.',bills:'Know what is due and what is paid.',tx:'Money coming in and going out.',pay:'Break down a payslip.',owed:'Who owes what.',exp:'Work expenses and reimbursements.',wealth:'Savings, pension and investments.',stmt:'Import transactions from a CSV.',bud:'Set limits and track your spending.',goal:'Make progress towards what matters.',set:'Preferences and your data.'};
+const SUB={ov:'A clearer picture of your money.',cal:'See what is due and when.',ins:'Charts and plain-English takeaways.',bills:'Know what is due and what is paid.',tx:'Money coming in and going out.',pay:'Break down a payslip.',owed:'Who owes what.',exp:'Work expenses and reimbursements.',wealth:'Savings, pension and investments.',stmt:'Import transactions from a CSV.',bud:'Set limits and track your spending.',goal:'Make progress towards what matters.',house:'Renovation phases, costs and tasks.',trips:'Checklists and budgets for every trip.',set:'Preferences and your data.'};
 const spentCat=c=>c=='Bills'?sum(S.bills):sum(S.tx.filter(x=>inM(x)&&x.type!='in'&&x.cat==c));
 const pbar=(sp,l)=>`<div class="pb"><i style="width:${l?Math.min(100,sp/l*100):0}%;background:${sp>l?'var(--bad)':'var(--ac)'}"></i></div>`;
 function fillEd(){
@@ -272,10 +272,32 @@ function exp(){
   <div class="card"><h2>Expenses</h2>${all.length?all.map(e=>`<div class="row"><input type="checkbox" data-a="rep" data-id="${e.id}" ${e.status=='paid'?'checked':''} style="flex:0 0 auto" title="Paid back"><div class="d"><div>${esc(e.desc)}</div><small class="mu">${e.date.slice(5).split('-').reverse().join('/')}</small></div><span class="tag">${K2[e.kind]}</span><span class="amt">${eur(e.amt)}</span>${del('exp',e.id)}</div>`).join(''):empty('No expenses yet. Tick one when it has been paid back.')}</div>`;
 }
 
-function draw(){S.budgets=S.budgets||[];S.goals=S.goals||[];S.cfg=S.cfg||{};S.rules=S.rules||[];
+const TRIP_CHECKS=['Book flights / travel','Book accommodation','Travel insurance','Passport / ID valid','Airport transfers','Book activities / restaurants','Check weather and pack','Notify bank of travel'];
+const TRIP_COSTS=['Flights / travel','Accommodation','Food & drink','Local transport','Activities'];
+const houseTemplate=()=>{const P=[['Surveys',['Electrical inspection report','Energy assessment (BER)','Building survey (damp, roof, asbestos)']],['Envelope, bathroom & electrics',['Window draught-proofing','Front door','Porch','External wall insulation','Attic insulation','Consumer unit','Bathroom refit','Heat pump & radiators','Ventilation']],['Interiors',['Kitchen','Internal doors','Flooring','Painting & plastering']],['Heat, stove & EV',['Stove installation','EV charger']]];return{phases:P.map(([n,items])=>({id:uid(),name:n,items:items.map(t=>({id:uid(),name:t,est:'',grant:'',quote:'',start:'',end:'',status:'Not started'}))}))}};
+function trips(){
+  const TB=S.trips.reduce((t,x)=>t+x.costs.reduce((s,c)=>s+(+c.est||0),0),0),TP=S.trips.reduce((t,x)=>t+x.costs.reduce((s,c)=>s+(c.paid?(+c.est||0):0),0),0);
+  return `<div class="grid"><div class="stat"><small>Total budget</small><b>${eur(TB)}</b></div><div class="stat"><small>Paid</small><b class="pos">${eur(TP)}</b></div><div class="stat"><small>Still to pay</small><b>${eur(TB-TP)}</b></div></div>
+  <div class="card"><h2>Add trip</h2><div class="form">${I('name','Trip name (e.g. Holiday)')}${I('dates','Dates (e.g. 15-19 Apr)')}<button class="btn" data-a="addtrip">Add</button></div><p class="mu" style="margin:0;font-size:13px">A standard checklist and cost categories are added automatically — edit them as you like.</p></div>
+  ${S.trips.length?S.trips.map(t=>{const bud=t.costs.reduce((s,c)=>s+(+c.est||0),0),paid=t.costs.reduce((s,c)=>s+(c.paid?(+c.est||0):0),0),done=t.checks.filter(c=>c.done).length;return `<div class="card"><div class="top" style="margin:0 0 6px"><div><b>${esc(t.name)}</b>${t.dates?`<div class="mu" style="font-size:13px">${esc(t.dates)}</div>`:''}</div><div style="text-align:right"><b>${eur(bud-paid)}</b><div class="mu" style="font-size:12px">left of ${eur(bud)}</div></div>${del('trips',t.id)}</div>
+  <div class="pb"><i style="width:${t.checks.length?done/t.checks.length*100:0}%"></i></div><small class="mu">${done}/${t.checks.length} checklist done</small>
+  <div style="margin:8px 0">${t.checks.map((c,i)=>`<label class="lr" style="cursor:pointer"><input type="checkbox" data-a="tcheck" data-id="${t.id}" data-i="${i}" ${c.done?'checked':''} style="flex:0 0 auto"><span style="${c.done?'text-decoration:line-through':''}">${esc(c.label)}</span></label>`).join('')}</div>
+  <h2 style="margin:10px 0 4px">Costs</h2>${t.costs.map(c=>`<div class="row"><div class="d">${esc(c.label)}</div><input class="sm w" type="number" step="0.01" data-a="cest" data-id="${t.id}" data-c="${c.id}" value="${c.est}" placeholder="Est."><input type="checkbox" data-a="cpaid" data-id="${t.id}" data-c="${c.id}" ${c.paid?'checked':''} title="Paid"><button class="x" data-a="cdel" data-id="${t.id}" data-c="${c.id}" title="Remove">✕</button></div>`).join('')}
+  <div class="form" style="margin-top:8px">${I('label','New cost')}${I('est','Estimate','number','step="0.01"')}<button class="btn g" data-a="cadd" data-id="${t.id}">Add cost</button></div>
+  <small class="mu">${eur(paid)} paid · ${eur(bud-paid)} to pay</small></div>`}).join(''):empty('Add a trip to start planning.')}`;
+}
+function house(){
+  const items=S.house.phases.flatMap(p=>p.items),est=items.reduce((t,i)=>t+(+i.est||0),0),gr=items.reduce((t,i)=>t+(+i.grant||0),0);
+  return `<div class="grid"><div class="stat"><small>Total estimate</small><b>${eur(est)}</b></div><div class="stat"><small>Grants</small><b class="pos">${eur(gr)}</b></div><div class="stat"><small>Net</small><b>${eur(est-gr)}</b></div></div>
+  <div class="card"><h2>Add phase</h2><div class="form">${I('name','Phase name (e.g. Kitchen)')}<button class="btn" data-a="addphase">Add</button></div><p class="mu" style="margin:0;font-size:13px">A starter set of phases and items is included — rename or delete them, and fill in your own estimates, quotes and dates.</p></div>
+  ${S.house.phases.map(p=>`<div class="card"><div class="top" style="margin:0 0 6px"><h2 style="margin:0">${esc(p.name)}</h2><button class="x" data-a="delphase" data-id="${p.id}" title="Delete phase">✕</button></div>
+  ${p.items.length?p.items.map(i=>`<div class="row" style="flex-wrap:wrap"><div class="d" style="flex-basis:100%"><b>${esc(i.name)}</b></div><input class="sm w" type="number" step="0.01" data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="est" value="${i.est}" placeholder="Est."><input class="sm w" type="number" step="0.01" data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="grant" value="${i.grant}" placeholder="Grant"><input class="sm w" type="number" step="0.01" data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="quote" value="${i.quote}" placeholder="Quote"><input type="date" data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="start" value="${i.start}" style="flex:0 1 140px" title="Start"><input type="date" data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="end" value="${i.end}" style="flex:0 1 140px" title="End"><select data-a="ifield" data-id="${p.id}" data-i="${i.id}" data-f="status" style="flex:0 1 120px">${['Not started','In progress','Done'].map(s=>`<option ${i.status==s?'selected':''}>${s}</option>`).join('')}</select><button class="x" data-a="idel" data-id="${p.id}" data-i="${i.id}" title="Remove item">✕</button></div>`).join(''):empty('No items yet.')}
+  <div class="form" style="margin-top:8px">${I('name','New item')}<button class="btn g" data-a="additem" data-id="${p.id}">Add item</button></div></div>`).join('')}`;
+}
+function draw(){S.budgets=S.budgets||[];S.goals=S.goals||[];S.cfg=S.cfg||{};S.rules=S.rules||[];S.trips=S.trips||[];if(S.house===undefined)S.house=houseTemplate();
   document.getElementById('mlabel').innerHTML=`<span class="mn">${new Date(M+'-15').toLocaleDateString('en-IE',{month:'long'})}</span><span class="my">${cyc()?rng():M.slice(0,4)}${M==cur()?' · now':''}</span>`;document.getElementById('pmb').disabled=M<=MIN;
   {const T=TABS.find(t=>t[0]==tab);document.getElementById('pt').textContent=T[1].replace(/^\S+\s/,'');document.getElementById('ps').textContent=SUB[tab]||''}document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
-  document.getElementById('v').innerHTML={ov,cal,ins,bud,goal,set:settings,pay,tx,bills,owed,exp,wealth,stmt}[tab]()+`<div class="sp" style="text-align:center;padding-top:6px"><button class="btn g" data-a="reset">${rc?'Tap again to erase everything':'Reset my data'}</button></div>`;
+  document.getElementById('v').innerHTML={ov,cal,ins,bud,goal,house,trips,set:settings,pay,tx,bills,owed,exp,wealth,stmt}[tab]()+`<div class="sp" style="text-align:center;padding-top:6px"><button class="btn g" data-a="reset">${rc?'Tap again to erase everything':'Reset my data'}</button></div>`;
   fillEd();
 }
 const shift=n=>{const [y,m]=M.split('-').map(Number);const nm=ym(new Date(y,m-1+n,1));if(nm<MIN)return;M=nm;msg='';draw()};
@@ -331,6 +353,9 @@ document.addEventListener('click',e=>{
   if(a=='copy'){const t=document.getElementById(b.dataset.t);t.select();try{navigator.clipboard.writeText(t.value)}catch(e){}try{document.execCommand('copy')}catch(e){}b.textContent='Copied';return}
   if(a=='restore'){try{const o=JSON.parse(document.getElementById('rs').value.trim());if(!o||!Array.isArray(o.tx))throw 0;if(!b.dataset.c){b.dataset.c=1;b.textContent='Tap again to replace my data';return}S=Object.assign({tx:[],bills:[],owed:[],exp:[],pay:{},acc:[],snap:{}},o);save();draw()}catch(e){b.textContent='That is not a valid backup'}return}
   if(a=='del'){S[b.dataset.k]=S[b.dataset.k].filter(x=>x.id!=id)}
+  else if(a=='cdel'){const t=S.trips.find(x=>x.id==id);if(t)t.costs=t.costs.filter(c=>c.id!=b.dataset.c)}
+  else if(a=='idel'){const p=S.house.phases.find(x=>x.id==id);if(p)p.items=p.items.filter(i=>i.id!=b.dataset.i)}
+  else if(a=='delphase'){S.house.phases=S.house.phases.filter(p=>p.id!=id)}
   else if(a=='delline'){S.pay[M].lines.splice(+b.dataset.i,1)}
   else if(a=='netin'){const P=S.pay[M],n=P.lines.filter(l=>l.type=='net').pop(),v=n?n.amt:sum(P.lines.filter(l=>l.type=='earning'))-sum(P.lines.filter(l=>l.type=='deduction')),ex=S.tx.find(x=>x.sal&&mOf(x.date)==M);if(ex)ex.amt=v;else S.tx.push({id:uid(),type:'in',desc:'Salary (net)',amt:v,date:paydayOf(M),cat:'Salary',sal:1});msg=ex?'Updated this month’s salary so it is not counted twice.':'Added net pay to income.'}
   else if(a=='delpay'){const x=S.owed.find(x=>x.id==id);x.pay=(x.pay||[]).filter(q=>q.id!=b.dataset.p);x.done=false}
@@ -341,6 +366,10 @@ document.addEventListener('click',e=>{
   else{
     const o=get(b);
     if(a=='addline'){if(!o.label||!o.amt)return;(S.pay[M]=S.pay[M]||{lines:[]}).lines.push({label:o.label,type:o.type,amt:num(o.amt)})}
+    if(a=='addtrip'){if(!o.name)return;S.trips.push({id:uid(),name:o.name,dates:o.dates||'',checks:TRIP_CHECKS.map(l=>({label:l,done:false})),costs:TRIP_COSTS.map(l=>({id:uid(),label:l,est:'',paid:false}))})}
+    if(a=='cadd'){const t=S.trips.find(x=>x.id==id);if(t&&o.label)t.costs.push({id:uid(),label:o.label,est:o.est===''? '':num(o.est),paid:false})}
+    if(a=='addphase'){if(!o.name)return;S.house.phases.push({id:uid(),name:o.name,items:[]})}
+    if(a=='additem'){const p=S.house.phases.find(x=>x.id==id);if(p&&o.name)p.items.push({id:uid(),name:o.name,est:'',grant:'',quote:'',start:'',end:'',status:'Not started'})}
     if(a=='addtx'){if(!o.desc||!o.amt)return;if(ed){const x=S.tx.find(x=>x.id==ed);if(x)Object.assign(x,{type:o.type,desc:o.desc,amt:num(o.amt),date:o.date||x.date,cat:o.cat});ed=null}else S.tx.push({id:uid(),type:o.type,desc:o.desc,amt:num(o.amt),date:o.date||today(),cat:o.cat})}
     if(a=='addrule'){if(!o.match)return;S.rules.push({id:uid(),m:o.match.toLowerCase(),a:o.act,cat:o.cat})}
     if(a=='addpay'){const x=S.owed.find(x=>x.id==id),v=num(o.pamt);if(!x||v<=0)return;(x.pay=x.pay||[]).push({id:uid(),date:o.pdate||today(),amt:v});if(rem(x)<=0)x.done=true}
@@ -360,6 +389,10 @@ document.addEventListener('change',e=>{
   if(a=='paid'){const x=S.bills.find(x=>x.id==id);x.paid=x.paid||{};x.paid[M]=b.checked}
   if(a=='done'){S.owed.find(x=>x.id==id).done=b.checked}
   if(a=='rep'){S.exp.find(x=>x.id==id).status=b.checked?'paid':'pending'}
+  if(a=='tcheck'){const t=S.trips.find(x=>x.id==id);if(t&&t.checks[+b.dataset.i])t.checks[+b.dataset.i].done=b.checked}
+  if(a=='cpaid'){const t=S.trips.find(x=>x.id==id),c=t&&t.costs.find(c=>c.id==b.dataset.c);if(c)c.paid=b.checked}
+  if(a=='cest'){const t=S.trips.find(x=>x.id==id),c=t&&t.costs.find(c=>c.id==b.dataset.c);if(c)c.est=b.value===''?'':num(b.value)}
+  if(a=='ifield'){const p=S.house.phases.find(x=>x.id==id),it=p&&p.items.find(i=>i.id==b.dataset.i);if(it){const f=b.dataset.f;it[f]=(f=='status'||f=='start'||f=='end')?b.value:(b.value===''?'':num(b.value))}}
   if(a=='aname'){S.acc.find(x=>x.id==id).name=b.value.trim()||'Account'}
   if(a=='akind'){S.acc.find(x=>x.id==id).kind=b.value}
   if(a=='snapm'){S.snap[id]=S.snap[id]||{};if(b.value==='')delete S.snap[id][b.dataset.m];else S.snap[id][b.dataset.m]=num(b.value)}
