@@ -86,9 +86,9 @@ textarea{width:100%;min-height:70px;resize:vertical}
 <div id="modal"></div>
 <script>
 const K='life-v1';
-let S={name:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],media:{books:[],tv:[],games:[]}};
+let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],media:{books:[],tv:[],games:[]}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
-let tab='ov',settingsOpen=false,mediaOpen=null,msg='';
+let tab='ov',settingsOpen=false,mediaOpen=null,msg='',lifeFilter='all',medLeft=0,medTimer=null,weather=null,weatherLoading=false;
 const now=new Date();
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -107,7 +107,7 @@ const SEL=(n,o)=>`<select name="${n}">${o.map(([v,l])=>`<option value="${v}">${l
 const get=el=>{const f=el.closest('.form'),o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
 const del=(k,id)=>`<button class="x" data-a="del" data-k="${k}" data-id="${id}" title="Delete">✕</button>`;
 const empty=t=>`<div class="empty">${t}</div>`;
-const TABS=[['ov','🏠 Home'],['life','🌱 Life'],['money','💶 Money'],['media','🎬 Media']];
+const TABS=[['ov','🏠 Home'],['life','🌱 Life'],['money','💶 Money'],['media','🎬 Media'],['wellness','🧘 Wellness']];
 const DEF_CHECKS={books:['Started','Finished','Reviewed'],tv:['Started','Caught up','Reviewed'],games:['Started','Finished','Reviewed']};
 const nextDue=b=>{const [y,m]=today().split('-').map(Number),cl=(yy,mm)=>{const l=new Date(yy,mm,0).getDate();return yy+'-'+pd2(mm)+'-'+pd2(Math.min(b.day,l))};let d=cl(y,m);if(d<today()){const nm=new Date(y,m,1);d=cl(nm.getFullYear(),nm.getMonth()+1)}return d};
 const totalMoney=()=>S.accounts.reduce((t,a)=>t+(+a.balance||0),0);
@@ -131,6 +131,7 @@ function home(){
     <div class="stat"><small>Left after bills</small><b class="${(S.income||0)-billsTotal<0?'neg':'pos'}">${eur((S.income||0)-billsTotal)}</b></div>
     <div class="stat"><small>Expected income</small><b>${eur(S.income||0)}/mo</b></div>
   </div>
+  ${weatherCard()}
   <div class="card"><h2>Today <span class="mu">${doneToday}/${todayTodos.length} done</span></h2>
   ${todayTodos.length?todayTodos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div>${t.due<today()?`<small class="neg">overdue · ${countdown(t.due)}</small>`:`<small class="mu">${countdown(t.due)}</small>`}</div></div>`).join(''):empty('Nothing due today.')}
   ${todayEvents.map(e=>`<div class="row"><div class="d">${esc(e.name)}</div><span class="tag">${e.category}</span></div>`).join('')}</div>
@@ -151,13 +152,16 @@ function goalRow(g){
   <div class="form"><input class="sm" type="number" step="0.01" data-a="gsaved" data-id="${g.id}" value="${g.saved}" placeholder="Saved"><input class="sm" type="number" step="0.01" data-a="gmonthly" data-id="${g.id}" value="${g.monthly||''}" placeholder="Per month">${del('goals',g.id)}</div></div>`;
 }
 function life(){
-  const C={birthday:'🎂 Birthday',personal:'📌 Personal',work:'💼 Work',hobby:'🎨 Hobby / going out'};
-  const todos=[...S.todos].sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-  const evs=[...S.events].sort((a,b)=>a.date.localeCompare(b.date));
-  return `<div class="card"><h2>Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}<button class="btn g" data-a="atodo">Add task</button></div>
-  ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div>${t.due?`<small class="${!t.done&&t.due<today()?'neg':'mu'}">${fdm(t.due)} · ${countdown(t.due)}${!t.done&&t.due<today()?' · overdue':''}</small>`:''}</div>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
+  const C={birthday:'🎂 Birthday',personal:'📌 Personal',professional:'💼 Professional',family:'👨‍👩‍👧 Family',social:'🤝 Social',hobby:'🎨 Hobby / going out'};
+  const TC={personal:'📌 Personal',professional:'💼 Professional',family:'👨‍👩‍👧 Family',social:'🤝 Social'};
+  const todos=[...S.todos].filter(t=>lifeFilter=='all'||(t.category||'personal')==lifeFilter).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
+  const evs=[...S.events].filter(e=>lifeFilter=='all'||e.category==lifeFilter).sort((a,b)=>a.date.localeCompare(b.date));
+  const filters=['all','personal','professional','family','social','birthday','hobby'];
+  return `<div class="form">${filters.map(c=>`<button class="btn g" data-a="lifefilter" data-id="${c}" style="${lifeFilter==c?'':'opacity:.55'}">${c==='all'?'All':c}</button>`).join('')}</div>
+  <div class="card"><h2>Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}${SEL('category',Object.entries(TC))}<button class="btn g" data-a="atodo">Add task</button></div>
+  ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div><small class="mu">${t.due?fdm(t.due)+' · '+countdown(t.due):''} ${!t.done&&t.due&&t.due<today()?'· overdue':''}</small></div><span class="tag">${t.category||'personal'}</span>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
   <div class="card"><h2>Add event</h2><div class="form">${I('name','Event')}${I('date','Date','date')}${SEL('category',Object.entries(C))}<button class="btn g" data-a="addevent">Add event</button></div>
-  ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>`;
+  ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>${habitsCard()}`;
 }
 function money(){
   const hold=totalMoney(),billsTotal=S.bills.reduce((t,b)=>t+(+b.amt||0),0),debt=S.loans.reduce((t,l)=>t+(+l.balance||0),0),mp=S.loans.reduce((t,l)=>t+(+l.payment||0),0);
@@ -190,39 +194,100 @@ function media(){
 }
 function settingsModal(){
   if(!settingsOpen)return '';
-  return `<div class="modal" data-a="closemodal"><div class="card" data-stop><h2>Settings</h2><div class="form">${I('name','Your name')}${I('low','Low balance alert €','number','step="50"')}</div>
-  <div class="form"><button class="btn" data-a="savesettings">Save</button><button class="btn g" data-a="closemodal">Close</button></div>
+  return `<div class="modal" data-a="closemodal"><div class="card" data-stop><h2>Settings</h2><div class="form">${I('name','Your name')}${I('low','Low balance alert €','number','step="50"')}${I('location','Your city (for weather)')}</div>
+  <div class="form"><button class="btn" data-a="savesettings">Save</button><button class="btn g" data-a="ics">Calendar (.ics)</button><button class="btn g" data-a="closemodal">Close</button></div>
   <p class="mu" style="margin:0;font-size:13px">${msg}</p></div></div>`;
+}
+const AFF=['Be kind to yourself today.','Small steps still count.','You are doing better than you think.','Rest is productive too.','Progress, not perfection.','Breathe. You have got this.'];
+function habitsCard(){
+  const streak=h=>{let n=0,d=h.log.includes(today())?today():addDay(today(),-1);while(h.log.includes(d)){n++;d=addDay(d,-1)}return n};
+  const t=today();
+  return `<div class="card"><h2>Habits</h2><div class="form">${I('name','Habit (e.g. Exercise)')}<button class="btn g" data-a="ahabit">Add habit</button></div>
+  ${S.habits.length?S.habits.map(h=>`<div class="row"><input type="checkbox" data-a="hdone" data-id="${h.id}" ${h.log.includes(t)?'checked':''}><div class="d"><div>${esc(h.name)}</div><small class="mu">🔥 ${streak(h)} day streak</small></div>${del('habits',h.id)}</div>`).join(''):empty('Add a habit to build a streak.')}</div>`;
+}
+const WX=c=>c==0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
+async function loadWeather(){
+  if(!S.location||weather||weatherLoading)return;
+  weatherLoading=true;
+  try{
+    const g=await fetch('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(S.location)+'&count=1').then(r=>r.json());
+    const loc=g.results&&g.results[0];
+    if(!loc)throw 0;
+    const f=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+loc.latitude+'&longitude='+loc.longitude+'&daily=temperature_2m_max,temperature_2m_min,weathercode&timezone=auto&forecast_days=7').then(r=>r.json());
+    weather={city:loc.name,daily:f.daily};
+  }catch(e){weather={error:true}}
+  weatherLoading=false;
+  draw();
+}
+function weatherCard(){
+  if(!S.location)return `<div class="card"><h2>Weather</h2>${empty('Set your city in Settings (⚙) to see the forecast.')}</div>`;
+  if(weather&&weather.error)return `<div class="card"><h2>Weather</h2>${empty('Could not load weather for '+esc(S.location)+'.')}</div>`;
+  if(!weather)return `<div class="card"><h2>Weather</h2>${empty('Loading forecast for '+esc(S.location)+'…')}</div>`;
+  const d=weather.daily;
+  return `<div class="card"><h2>Weather in ${esc(weather.city)}</h2>${d.time.map((t,i)=>`<div class="row"><div class="d">${fdm(t)}</div><span>${WX(d.weathercode[i])}</span><span class="amt">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span></div>`).join('')}</div>`;
+}
+function wellness(){
+  const idx=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5)%AFF.length;
+  const mm=String(Math.floor(medLeft/60)).padStart(2,'0'),ss=String(medLeft%60).padStart(2,'0');
+  return `<div class="card"><h2>Meditation</h2><p class="mu" style="margin:0 0 8px;font-size:13px">A quiet moment for yourself.</p>
+  <div class="form"><select data-a="medmin">${[1,5,10,15].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select><button class="btn g" data-a="medstart">Start</button><button class="btn g" data-a="medstop">Stop</button></div>
+  <div style="font-size:28px;font-weight:700;text-align:center;padding:8px">${medLeft?mm+':'+ss:'Ready 🧘'}</div></div>
+  <div class="card"><h2>Today's reminder</h2><p style="margin:0">${AFF[idx]}</p></div>
+  <div class="card"><h2>Journal</h2><div class="form"><textarea id="jtext" placeholder="Write a little note…"></textarea><button class="btn g" data-a="jadd">Add</button></div>
+  ${S.journal.length?S.journal.map(j=>`<div class="row"><div class="d"><div>${esc(j.text)}</div><small class="mu">${fdm(j.date)}</small></div>${del('journal',j.id)}</div>`).join(''):empty('No entries yet.')}</div>`;
+}
+function buildICS(){
+  const evs=[];
+  S.events.forEach(e=>evs.push({summary:e.name,date:e.date}));
+  S.bills.forEach(b=>{const d=nextDue(b);if(d>=today()&&d<=addDay(today(),90))evs.push({summary:b.name+' due',date:d})});
+  S.goals.forEach(g=>{if(g.deadline)evs.push({summary:g.title+' deadline',date:g.deadline})});
+  const stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life//Reminders//EN'];
+  evs.forEach(e=>ics.push('BEGIN:VEVENT','UID:'+uid()+'@life','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'SUMMARY:'+e.summary.replace(/([,;\\])/g,'\\$1'),'END:VEVENT'));
+  ics.push('END:VCALENDAR');
+  return ics.join('\r\n');
+}
+function downloadICS(){
+  const blob=new Blob([buildICS()],{type:'text/calendar'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='life-reminders.ics';a.click();URL.revokeObjectURL(a.href);
+  msg='Calendar file downloaded.';draw();
 }
 function draw(){
   document.getElementById('greet').textContent='Hello'+(S.name?', '+S.name:'')+'!';
   document.getElementById('sub').textContent='Your day at a glance';
   document.getElementById('date').textContent=now.toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
-  document.getElementById('v').innerHTML={ov:home,life:life,money:money,media:media}[tab]();
+  document.getElementById('v').innerHTML={ov:home,life:life,money:money,media:media,wellness:wellness}[tab]();
   document.getElementById('modal').innerHTML=settingsModal();
+  if(S.location&&!weather&&!weatherLoading)loadWeather();
 }
 function settingsForm(){
   const f=document.getElementById('modal').querySelector('.card');
   if(!f)return;
   const inputs=f.querySelectorAll('[name]');
-  inputs.forEach(i=>{if(i.name=='name')i.value=S.name;if(i.name=='low')i.value=S.lowBalance||200});
+  inputs.forEach(i=>{if(i.name=='name')i.value=S.name;if(i.name=='low')i.value=S.lowBalance||200;if(i.name=='location')i.value=S.location||''});
 }
 document.addEventListener('click',e=>{
   const b=e.target.closest('[data-a]');if(!b)return;
   const a=b.dataset.a,id=b.dataset.id;
   if(e.target.hasAttribute('data-stop'))return;
+  if(a=='lifefilter'){lifeFilter=id;draw();return}
   if(a=='tab'){tab=id;draw();return}
   if(a=='settings'){settingsOpen=true;draw();settingsForm();return}
   if(a=='closemodal'){if(e.target.closest('.card')&&!e.target.closest('button'))return;settingsOpen=false;draw();return}
-  if(a=='savesettings'){const o=get(b);S.name=o.name||'';S.lowBalance=num(o.low)||200;settingsOpen=false;msg='';save();draw();return}
+  if(a=='savesettings'){const o=get(b);S.name=o.name||'';S.lowBalance=num(o.low)||200;S.location=o.location||'';weather=null;settingsOpen=false;msg='';save();draw();return}
   if(a=='del'){S[b.dataset.k]=S[b.dataset.k].filter(x=>x.id!=id);save();draw();return}
   if(a=='savejournal'){const t=document.getElementById('journal').value.trim();if(t){S.journal.unshift({id:uid(),text:t,date:today()});save()}draw();return}
+  if(a=='ics'){downloadICS();return}
+  if(a=='jadd'){const t=document.getElementById('jtext').value.trim();if(t){S.journal.unshift({id:uid(),text:t,date:today()});save()}draw();return}
+  if(a=='medstart'){const sel=document.querySelector('select[data-a="medmin"]'),min=sel?+sel.value:5;if(medTimer)clearInterval(medTimer);medLeft=min*60;medTimer=setInterval(()=>{medLeft--;if(medLeft<=0){clearInterval(medTimer);medTimer=null;msg='Meditation complete 🧘'}draw()},1000);draw();return}
+  if(a=='medstop'){if(medTimer)clearInterval(medTimer);medTimer=null;medLeft=0;draw();return}
   if(a=='mtoggle'){mediaOpen=mediaOpen==id?null:id;draw();return}
   if(a=='mrate'){const it=S.media[b.dataset.t].find(x=>x.id==b.dataset.i);if(it)it.rating=+b.dataset.r;save();draw();return}
   if(a=='mdel'){const lst=S.media[b.dataset.t];if(lst){const i=lst.findIndex(x=>x.id==b.dataset.i);if(i>=0)lst.splice(i,1)}if(mediaOpen==b.dataset.i)mediaOpen=null;save();draw();return}
   const o=get(b);
-  if(a=='atodo'){if(!o.text)return;S.todos.push({id:uid(),text:o.text,due:o.due||'',done:false})}
+  if(a=='atodo'){if(!o.text)return;S.todos.push({id:uid(),text:o.text,due:o.due||'',done:false,category:o.category||'personal'})}
+  if(a=='ahabit'){if(!o.name)return;S.habits.push({id:uid(),name:o.name,log:[]})}
   if(a=='addevent'){if(!o.name||!o.date)return;S.events.push({id:uid(),name:o.name,date:o.date,category:o.category||'personal'})}
   if(a=='addacc'){if(!o.name)return;S.accounts.push({id:uid(),name:o.name,balance:num(o.balance)||0})}
   if(a=='addbill'){if(!o.name||!o.amt||!o.day)return;S.bills.push({id:uid(),name:o.name,amt:num(o.amt),day:Math.min(31,Math.max(1,+o.day)),paid:{}})}
@@ -243,6 +308,7 @@ document.addEventListener('change',e=>{
   if(a=='gsaved'){const x=S.goals.find(x=>x.id==id);if(x)x.saved=num(b.value)}
   if(a=='gmonthly'){const x=S.goals.find(x=>x.id==id);if(x)x.monthly=num(b.value)}
   if(a=='mcheck'){const lst=S.media[b.dataset.t],it=lst&&lst.find(x=>x.id==b.dataset.i),c=it&&it.checks[+b.dataset.c];if(c)c.done=b.checked}
+  if(a=='hdone'){const h=S.habits.find(x=>x.id==id);if(h){const t=today();h.log=h.log.includes(t)?h.log.filter(d=>d!=t):[...h.log,t]}}
   save();draw();
 });
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
