@@ -114,6 +114,8 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <main id="v"></main>
 <nav id="nav"></nav>
 <div id="modal"></div>
+<script src="./vendor/pdf.min.js"></script>
+<script>window.pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';</script>
 <script>
 const K='life-v1';
 let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],txns:[],investments:[],budgets:{},notified:{},ignored:[],moods:[],sleep:[],water:{},media:{books:[],tv:[],games:[]}};
@@ -217,10 +219,9 @@ function importCSV(t){
   catch(e){msg='Could not read that file — please use a bank CSV export with a header row.'}
   save();draw();
 }
-async function loadPdfjs(){for(let i=0;i<100;i++){if(window.pdfjsLib)return window.pdfjsLib;await new Promise(r=>setTimeout(r,100))}throw 0}
 async function readPdf(f){
-  const pdfjs=await loadPdfjs();
-  const doc=await pdfjs.getDocument({data:await f.arrayBuffer()}).promise;
+  const pdfjs=window.pdfjsLib;if(!pdfjs)throw new Error('PDF library not loaded');
+  const doc=await pdfjs.getDocument({data:new Uint8Array(await f.arrayBuffer())}).promise;
   let text='';
   for(let p=1;p<=doc.numPages;p++){const page=await doc.getPage(p);const c=await page.getTextContent();
     text+=c.items.map(it=>it.str+(it.hasEOL?'\n':' ')).join('')+'\n'}
@@ -286,7 +287,7 @@ function maybeNotify(){
 }
 function statementCard(){
   const tin=S.txns.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0),tout=S.txns.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
-  return `<div class="card"><h2>Statements <span class="mu">CSV import</span></h2>
+  return `<div class="card"><h2>Statements <span class="mu">CSV / PDF import</span></h2><p class="mu" style="margin:0 0 4px;font-size:13px">${msg}</p>
   <div class="form"><input type="file" accept=".csv,text/csv" data-a="csvfile"><span class="mu">Revolut, AIB or any bank CSV export</span></div>
   <div class="form"><input type="file" accept=".pdf,application/pdf" data-a="pdf file"><span class="mu">PDF statement or payslip — read on your device</span></div>
   ${S.txns.length?`<p class="mu" style="margin:0 0 4px;font-size:13px">${S.txns.length} transactions · in ${eur(tin)} · out ${eur(tout)}</p>${[...S.txns].slice(-8).reverse().map(t=>`<div class="row"><div class="d"><div>${esc(t.desc)}</div><small class="mu">${t.date?fdm(t.date):''}</small></div><select data-a="tcat" data-id="${t.id}" class="sm">${CATS.map(([v,l])=>`<option value="${v}" ${(t.cat||guessCat(t.desc))==v?'selected':''}>${l}</option>`).join('')}</select><span class="amt ${t.amount<0?'neg':'pos'}">${eur(t.amount)}</span></div>`).join('')}<div class="form"><button class="btn g" data-a="clrtxns">Clear transactions</button></div>`:empty('Import a CSV statement to see transactions here.')}${pdfPreview?`<details><summary class="mu" style="cursor:pointer">Extracted PDF text</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto">${esc(pdfPreview.slice(0,4000))}</pre></details>`:''}</div>`;
@@ -526,7 +527,7 @@ document.addEventListener('change',e=>{
   if(a=='mcheck'){const lst=S.media[b.dataset.t],it=lst&&lst.find(x=>x.id==b.dataset.i),c=it&&it.checks[+b.dataset.c];if(c)c.done=b.checked}
   if(a=='hdone'){const h=S.habits.find(x=>x.id==id);if(h){const t=today();h.log=h.log.includes(t)?h.log.filter(d=>d!=t):[...h.log,t]}}
   if(a=='csvfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importCSV(String(r.result));r.readAsText(f);return}
-  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{pdfPreview=t;const txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));S.txns=[...S.txns,...txns].slice(-1000);msg=`PDF read: imported ${txns.length} transaction${txns.length==1?'':'s'}.`}else msg='PDF read — no transactions detected. Extracted text shown below.';save();draw()}).catch(()=>{msg='Could not read that PDF — it may be a scanned image, which needs OCR.';draw()});return}
+  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{if(!t.trim()){msg='No text found — this PDF is likely a scanned image, which needs OCR.';draw();return}pdfPreview=t;const txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));S.txns=[...S.txns,...txns].slice(-1000);msg=`PDF read: imported ${txns.length} transaction${txns.length==1?'':'s'}.`}else msg='PDF read — no transactions detected. Extracted text shown below.';save();draw()}).catch(e=>{msg='PDF error: '+(e&&e.message?String(e.message).slice(0,90):'could not read file');draw()});return}
   if(a=='sdone'){const x=S.shopping.find(x=>x.id==id);if(x)x.done=b.checked}
   if(a=='tcat'){const t=S.txns.find(x=>x.id==id);if(t)t.cat=b.value}
   if(a=='importfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(String(r.result));if(!p||typeof p!=='object'||!Array.isArray(p.todos))throw 0;S=Object.assign(S,p);msg='Backup imported.'}catch(e){msg='Invalid backup file.'}save();draw()};r.readAsText(f);return}
@@ -534,9 +535,4 @@ document.addEventListener('change',e=>{
 });
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 draw();
-</script>
-<script type="module">
-import * as pdfjs from './vendor/pdf.min.mjs';
-pdfjs.GlobalWorkerOptions.workerSrc = new URL('./vendor/pdf.worker.min.mjs', import.meta.url).href;
-window.pdfjsLib = pdfjs;
 </script></body></html>
