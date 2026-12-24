@@ -1,4 +1,4 @@
-const CACHE = 'budget-v4';
+const CACHE = 'budget-v5';
 const ASSETS = ['./budget.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
