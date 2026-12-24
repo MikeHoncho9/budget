@@ -101,7 +101,7 @@ textarea{width:100%;min-height:70px;resize:vertical;border-radius:14px}
 <script>window.pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.js';</script>
 <script>
 const K='life-v1';
-let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],txns:[],investments:[],budgets:{},notified:{},ignored:[],moods:[],sleep:[],water:{},media:{books:[],tv:[],games:[]}};
+let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],txns:[],investments:[],budgets:{},notified:{},ignored:[],moods:[],sleep:[],water:{},payslips:[],media:{books:[],tv:[],games:[]}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 let tab='ov',settingsOpen=false,mediaOpen=null,msg='',lifeFilter='all',medLeft=0,medTimer=null,weather=null,weatherLoading=false,pdfPreview='';
 const now=new Date();
@@ -119,7 +119,7 @@ const eur=n=>(n<0?'-':'')+'€'+Math.abs(+n||0).toLocaleString('en-IE',{minimumF
 const num=v=>Math.round((parseFloat(v)||0)*100)/100;
 const I=(n,l,t='text',x='')=>`<input name="${n}" placeholder="${l}" title="${l}" type="${t}" ${x}>`;
 const SEL=(n,o)=>`<select name="${n}">${o.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select>`;
-const get=el=>{const f=el.closest('.form'),o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
+const get=el=>{const f=el.closest('.form'),o={};if(f)f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
 const del=(k,id)=>`<button class="x" data-a="del" data-k="${k}" data-id="${id}" title="Delete">✕</button>`;
 const empty=t=>`<div class="empty">${t}</div>`;
 const TABS=[['ov','🏠 Home'],['life','🌱 Life'],['money','💶 Money'],['media','🎬 Media'],['meals','🍽️ Meals'],['wellness','🧘 Wellness']];
@@ -243,9 +243,10 @@ function incomeSuggestion(){
 }
 function suggestCard(){
   const sugg=billSuggestions(),sal=incomeSuggestion();
-  if(!sugg.length&&sal==null)return '';
+  const slip=S.payslips[0],showSlip=slip&&slip.net&&slip.net!==S.income;if(!sugg.length&&sal==null&&!showSlip)return '';
   return `<div class="card"><h2>🔍 Insights <span class="mu">auto-detected</span></h2>
   ${sal!=null&&sal!==S.income?`<div class="row"><div class="d"><div>Income detected this month</div><small class="mu">${eur(sal)} in statements</small></div><button class="btn g" data-a="usesalary" data-id="${sal}">Use as income</button></div>`:''}
+  ${showSlip?`<div class="row"><div class="d"><div>Payslip net pay</div><small class="mu">${eur(slip.net)} · use as monthly income</small></div><button class="btn g" data-a="useslip" data-id="${slip.net}">Use as income</button></div>`:''}
   ${sugg.map(s=>`<div class="row"><div class="d"><div>${esc(s.desc)}</div><small class="mu">${eur(s.amt)} · monthly · day ${s.day}</small></div><button class="btn g" data-a="addsuggest" data-id="${s.key}">Add bill</button><button class="x" data-a="ignoresugg" data-id="${s.key}" title="Dismiss">✕</button></div>`).join('')}</div>`;
 }
 function budgetCard(){
@@ -303,6 +304,15 @@ function parseRevolutText(t){
     out.push({id:uid(),date,desc:desc||'Transaction',amount,balance});
   });
   return out;
+}
+function parsePayslip(t){
+  if(!/payslip|pay slip|salary slip|pay advice/i.test(t))return null;
+  const grab=re=>{const m=t.match(re);return m?parseFloat(m[1].replace(/,/g,'')):null};
+  const gross=grab(/gross (?:pay|salary)[^\d€]{0,20}€?([\d,]+\.\d{2})/i);
+  const net=grab(/net (?:pay|salary)[^\d€]{0,20}€?([\d,]+\.\d{2})/i);
+  const tax=grab(/tax[^\d€]{0,20}€?([\d,]+\.\d{2})/i);
+  if(net==null&&gross==null)return null;
+  return {id:uid(),date:today(),gross,net,tax};
 }
 function statementCard(){
   const tin=S.txns.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0),tout=S.txns.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
@@ -524,6 +534,7 @@ document.addEventListener('click',e=>{
   if(a=='addsuggest'){const s=billSuggestions().find(x=>x.key==id);if(s)S.bills.push({id:uid(),name:s.desc,amt:s.amt,day:s.day,paid:{}});msg='Bill added.'}
   if(a=='ignoresugg'){if(!S.ignored.includes(id))S.ignored.push(id)}
   if(a=='usesalary'){S.income=+id||S.income;msg='Income updated from statements.'}
+  if(a=='useslip'){S.income=+id||S.income;msg='Income updated from payslip.'}
   if(a=='setmood'||a=='setenergy'){const f=a=='setmood'?'mood':'energy';let t=S.moods.find(m=>m.date==today());if(!t){t={id:uid(),date:today(),mood:0,energy:0};S.moods.push(t)}t[f]=+id;save()}
   if(a=='savesleep'){const h=num(o.hours);if(h>0&&h<=24)S.sleep=[{id:uid(),date:today(),hours:h},...S.sleep.filter(s=>s.date!=today())].slice(0,60)}
   if(a=='water'){S.water[today()]=Math.max(0,(S.water[today()]||0)+(id=='plus'?1:-1))}
@@ -546,7 +557,7 @@ document.addEventListener('change',e=>{
   if(a=='mcheck'){const lst=S.media[b.dataset.t],it=lst&&lst.find(x=>x.id==b.dataset.i),c=it&&it.checks[+b.dataset.c];if(c)c.done=b.checked}
   if(a=='hdone'){const h=S.habits.find(x=>x.id==id);if(h){const t=today();h.log=h.log.includes(t)?h.log.filter(d=>d!=t):[...h.log,t]}}
   if(a=='csvfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importCSV(String(r.result));r.readAsText(f);return}
-  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{if(!t.trim()){msg='No text found — this PDF is likely a scanned image, which needs OCR.';draw();return}pdfPreview=t;let txns=/revolut/i.test(t)?parseRevolutText(t):parseStatementText(t);if(!txns.length)txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));const n=mergeTxns(txns);msg=`PDF read: imported ${n} transaction${n==1?'':'s'}${n<txns.length?` (${txns.length-n} duplicates skipped)`:''}.`}else msg='PDF read — no transactions detected. Extracted text shown below.';save();draw()}).catch(e=>{msg='PDF error: '+(e&&e.message?String(e.message).slice(0,90):'could not read file');draw()});return}
+  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{if(!t.trim()){msg='No text found — this PDF is likely a scanned image, which needs OCR.';draw();return}pdfPreview=t;const slip=parsePayslip(t);if(slip){S.payslips.unshift(slip);S.payslips=S.payslips.slice(0,24)}let txns=/revolut/i.test(t)?parseRevolutText(t):parseStatementText(t);if(!txns.length)txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));const n=mergeTxns(txns);msg=`PDF read: imported ${n} transaction${n==1?'':'s'}${n<txns.length?` (${txns.length-n} duplicates skipped)`:''}.`}else if(slip)msg=`Payslip read: gross ${eur(slip.gross)}, net ${eur(slip.net)}.`;else msg='PDF read — no transactions detected. Extracted text shown below.';if(slip&&txns.length)msg+=` Payslip net ${eur(slip.net)}.`;save();draw()}).catch(e=>{msg='PDF error: '+(e&&e.message?String(e.message).slice(0,90):'could not read file');draw()});return}
   if(a=='sdone'){const x=S.shopping.find(x=>x.id==id);if(x)x.done=b.checked}
   if(a=='tcat'){const t=S.txns.find(x=>x.id==id);if(t)t.cat=b.value}
   if(a=='importfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(String(r.result));if(!p||typeof p!=='object'||!Array.isArray(p.todos))throw 0;S=Object.assign(S,p);msg='Backup imported.'}catch(e){msg='Invalid backup file.'}save();draw()};r.readAsText(f);return}
