@@ -10,65 +10,68 @@
 <link rel="icon" type="image/png" href="./icon-192.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <style>
-:root{--bg:#0a0a0f;--card:#12121a;--tx:#e6e6ee;--mu:#8b8b9e;--bd:#2a2a35;--ac:#fcee0a;--ac-ink:#0a0a0f;--ac2:rgba(252,238,10,.12);--bad:#ff003c;--ok:#00f0ff;--warn:#2a2410;--wt:#fcee0a;--sh:0 0 24px -6px rgba(252,238,10,.15);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
+:root{--bg:#0d0d12;--card:#17171f;--tx:#ececf1;--mu:#9a9aa8;--bd:#2c2c38;--ac:#fcee0a;--ac-ink:#0d0d12;--ac2:rgba(252,238,10,.14);--bad:#ff5470;--ok:#4de3ff;--warn:#2a2410;--wt:#fcee0a;--sh:0 10px 30px -12px rgba(0,0,0,.5);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 ui-monospace,"Cascadia Mono","Roboto Mono",Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:60;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 ::selection{background:var(--ac);color:var(--ac-ink)}
-header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;max-width:900px;margin:0 auto;padding:18px 14px 6px}
-h1{font-size:24px;margin:0;letter-spacing:.14em;text-transform:uppercase;color:var(--ac);text-shadow:2px 0 rgba(255,0,60,.55),-2px 0 rgba(0,240,255,.55)}
+header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;max-width:900px;margin:0 auto;padding:18px 14px 6px;animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+h1{font-size:26px;margin:0;letter-spacing:-.01em;color:var(--ac);animation:floaty 6s ease-in-out infinite}
 #date{font-size:13px;color:var(--mu);text-align:right}
-.gear{font-size:20px;background:none;border:0;color:var(--mu);cursor:pointer;padding:4px 8px;border-radius:2px}
+.gear{font-size:20px;background:none;border:0;color:var(--mu);cursor:pointer;padding:4px 8px;border-radius:12px}
 .gear:hover{background:var(--ac2);color:var(--ac)}
 main{max-width:900px;margin:0 auto;padding:6px 14px 30px}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;justify-content:center;padding:8px 10px calc(8px + env(safe-area-inset-bottom,0px));background:rgba(10,10,15,.92);backdrop-filter:blur(14px);border-top:1px solid var(--bd);z-index:20}
-nav button{flex:1;max-width:140px;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:2px;padding:10px 6px;cursor:pointer;font:inherit;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;transition:background .15s,color .15s,border-color .15s}
-nav button.on{background:var(--ac);color:var(--ac-ink);border-color:var(--ac)}
-nav button:hover:not(.on){background:var(--ac2);color:var(--ac);border-color:var(--ac)}
-.card{background:var(--card);border:1px solid var(--bd);border-radius:2px;padding:18px;margin-bottom:12px;box-shadow:var(--sh);clip-path:polygon(0 0,calc(100% - 16px) 0,100% 16px,100% 100%,16px 100%,0 calc(100% - 16px));transition:border-color .18s,filter .18s}
-.card:hover{border-color:var(--ac);filter:drop-shadow(0 0 10px rgba(252,238,10,.25))}
-.money-card{background:linear-gradient(135deg,var(--ac2),var(--card));border:1px solid var(--bd);border-radius:2px;padding:20px;margin-bottom:12px}
+nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;justify-content:center;padding:8px 10px;background:color-mix(in srgb,var(--card) 78%,transparent);backdrop-filter:blur(18px) saturate(1.4);border:1px solid var(--bd);border-radius:999px;box-shadow:0 12px 40px -12px rgba(0,0,0,.6);z-index:20}
+nav button{flex:1;max-width:140px;border:1px solid transparent;background:transparent;color:var(--mu);border-radius:999px;padding:10px 6px;cursor:pointer;font:inherit;font-size:13px;font-weight:600;transition:transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s}
+nav button.on{background:var(--ac);color:var(--ac-ink)}
+nav button:hover:not(.on){background:var(--ac2);color:var(--ac);transform:translateY(-2px)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:18px;margin-bottom:12px;box-shadow:var(--sh);transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .25s,box-shadow .25s;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.card:hover{transform:translateY(-4px);border-color:var(--ac);box-shadow:0 14px 34px -12px rgba(252,238,10,.25)}
+main .card:nth-child(2){animation-delay:.05s}
+main .card:nth-child(3){animation-delay:.1s}
+main .card:nth-child(4){animation-delay:.15s}
+main .card:nth-child(5){animation-delay:.2s}
+main .card:nth-child(6){animation-delay:.25s}
+.money-card{background:linear-gradient(135deg,var(--ac2),var(--card));border:1px solid var(--bd);border-radius:20px;padding:20px;margin-bottom:12px}
 .money-card small{color:var(--mu);display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
 .money-card b{font-size:32px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
-h2{font-size:14px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;text-transform:uppercase;letter-spacing:.1em}
-h2::before{content:"//";color:var(--ac)}
+h2{font-size:15px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin:10px 0}
-.stat{background:var(--card);border:1px solid var(--bd);border-radius:2px;padding:12px;transition:border-color .18s}
+.stat{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;transition:border-color .18s}
 .stat:hover{border-color:var(--ac)}
 .stat small{color:var(--mu);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
 .stat b{font-size:19px;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .pos{color:var(--ok)}.neg{color:var(--bad)}.mu{color:var(--mu)}
 .form{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 input,select,button,textarea{font:inherit;color:var(--tx)}
-input,select,textarea{background:#0d0d14;border:1px solid var(--bd);border-radius:2px;padding:10px 12px;min-width:0;flex:1 1 110px;transition:border-color .12s,box-shadow .12s}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 2px var(--ac2),0 0 12px -2px rgba(252,238,10,.4)}
+input,select,textarea{background:#101017;border:1px solid var(--bd);border-radius:14px;padding:10px 12px;min-width:0;flex:1 1 110px;transition:border-color .25s,box-shadow .25s,transform .35s cubic-bezier(.22,1,.36,1)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2);transform:translateY(-1px)}
 input[type=checkbox]{accent-color:var(--ac);width:20px;height:20px;flex:0 0 auto}
-input.sm{flex:0 0 76px;width:76px;padding:6px 8px}
-.btn{background:var(--ac);color:var(--ac-ink);border:0;border-radius:2px;padding:10px 18px;min-height:42px;cursor:pointer;font-weight:700;text-transform:uppercase;letter-spacing:.08em;flex:0 0 auto;transition:transform .12s,filter .12s;clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px))}
-.btn:hover{filter:brightness(1.1) drop-shadow(0 0 8px rgba(252,238,10,.4))}
+input.sm{flex:0 0 76px;width:76px;padding:6px 8px;border-radius:10px}
+.btn{background:var(--ac);color:var(--ac-ink);border:0;border-radius:999px;padding:10px 18px;min-height:42px;cursor:pointer;font-weight:600;flex:0 0 auto;transition:transform .35s cubic-bezier(.22,1,.36,1),filter .2s;box-shadow:0 4px 14px -4px rgba(252,238,10,.35)}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.05)}
 .btn:active{transform:scale(.97)}
-.btn.g{background:transparent;color:var(--ac);border:1px solid var(--ac)}
-.x{background:none;border:0;color:var(--mu);cursor:pointer;padding:4px 8px;border-radius:2px}
+.btn.g{background:var(--ac2);color:var(--ac);box-shadow:none}
+.x{background:none;border:0;color:var(--mu);cursor:pointer;padding:4px 8px;border-radius:10px}
 .x:hover{background:var(--ac2);color:var(--bad)}
 .row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bd);flex-wrap:wrap}
 .row:first-child{border-top:0}
 .row .d{flex:1;min-width:120px}
-.tag{font-size:11px;border:1px solid var(--ac);border-radius:2px;padding:2px 10px;background:transparent;color:var(--ac);white-space:nowrap;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
-.tag.b{border-color:var(--bad);color:var(--bad)}
+.tag{font-size:12px;border-radius:999px;padding:2px 10px;background:var(--ac2);color:var(--ac);white-space:nowrap;font-weight:600}
+.tag.b{background:rgba(255,84,112,.15);color:var(--bad)}
 .empty{color:var(--mu);padding:8px 0}
 .slider{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin}
-.slide{flex:0 0 160px;background:var(--card);border:1px solid var(--bd);border-radius:2px;padding:12px;transition:border-color .18s}
+.slide{flex:0 0 160px;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;transition:border-color .18s}
 .slide:hover{border-color:var(--ac)}
 .slide.today{border-color:var(--ac);background:var(--ac2)}
 .slide b{display:block;margin-bottom:4px}
 .slide small{color:var(--mu);display:block}
-.pb{height:6px;background:#1c1c26;border-radius:0;overflow:hidden;margin:6px 0}
-.pb i{display:block;height:100%;border-radius:0;background:var(--ac);box-shadow:0 0 8px rgba(252,238,10,.5);transition:width .3s}
+.pb{height:8px;background:#23232e;border-radius:99px;overflow:hidden;margin:6px 0}
+.pb i{display:block;height:100%;border-radius:99px;background:var(--ac);box-shadow:0 0 8px rgba(252,238,10,.4);transition:width .3s}
 .hl{display:flex;justify-content:space-between;gap:8px;font-size:14px}
-.goal{border:1px solid var(--bd);border-radius:2px;padding:12px;margin:8px 0;transition:border-color .18s}
+.goal{border:1px solid var(--bd);border-radius:16px;padding:12px;margin:8px 0;transition:border-color .18s}
 .goal:hover{border-color:var(--ac)}
-.media-item{border:1px solid var(--bd);border-radius:2px;margin:8px 0;overflow:hidden;transition:border-color .18s}
+.media-item{border:1px solid var(--bd);border-radius:16px;margin:8px 0;overflow:hidden;transition:border-color .18s}
 .media-item.open{border-color:var(--ac)}
 .media-head{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;background:none;border:0;color:var(--tx);font:inherit;font-weight:600;text-align:left;padding:12px 14px;cursor:pointer}
 .media-head:hover{background:var(--ac2)}
@@ -78,36 +81,16 @@ input.sm{flex:0 0 76px;width:76px;padding:6px 8px}
 .star.on{color:var(--ac)}
 .star:hover{transform:scale(1.15)}
 .lr{display:flex;align-items:center;gap:8px;padding:4px 0;font-size:14px;cursor:pointer}
-textarea{width:100%;min-height:70px;resize:vertical}
-.modal{position:fixed;inset:0;background:rgba(5,5,10,.8);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
+textarea{width:100%;min-height:70px;resize:vertical;border-radius:14px}
+.modal{position:fixed;inset:0;background:rgba(5,5,10,.6);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal .card{width:100%;max-width:420px;margin:0}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
 .headright{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 #wchip{white-space:nowrap}
 @media(max-width:560px){input,select,textarea{font-size:16px}main{padding:6px 10px 30px}header.top{padding:14px 10px 6px}}
-@media(max-width:560px){nav button{font-size:11px;padding:10px 2px}}
-
-/* nsure.ai-style floatiness: springy easing, rising entrances, floating pill nav */
+@media(max-width:560px){nav button{font-size:12px;padding:10px 2px}}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-header.top{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
-h1{animation:floaty 6s ease-in-out infinite}
-main .card{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
-main .card:nth-child(2){animation-delay:.05s}
-main .card:nth-child(3){animation-delay:.1s}
-main .card:nth-child(4){animation-delay:.15s}
-main .card:nth-child(5){animation-delay:.2s}
-main .card:nth-child(6){animation-delay:.25s}
-.card{transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .25s,filter .25s}
-.card:hover{transform:translateY(-4px)}
-.btn{transition:transform .35s cubic-bezier(.22,1,.36,1),filter .2s}
-.btn:hover{transform:translateY(-2px)}
-input,select,textarea{transition:border-color .25s,box-shadow .25s,transform .35s cubic-bezier(.22,1,.36,1)}
-input:focus,select:focus,textarea:focus{transform:translateY(-1px)}
-nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 40px -12px rgba(0,0,0,.6)}
-nav button{border-radius:999px;transition:transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s,border-color .2s}
-nav button:hover:not(.on){transform:translateY(-2px)}
-body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="top"><div><h1 id="greet"></h1><div class="mu" id="sub"></div></div><div class="headright"><span id="wchip"></span><div id="date"></div><button class="gear" data-a="settings" title="Settings">⚙</button></div></header>
@@ -157,14 +140,14 @@ function home(){
   const miniGoal=g=>{const pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
     return `<div class="goal" style="padding:6px 0"><div class="hl"><span>${esc(g.title)}</span><b>${pct}%</b></div><div class="pb"><i style="width:${pct}%"></i></div><small class="mu">${g.deadline?countdown(g.deadline):g.target?eur(g.saved)+' of '+eur(g.target):''}</small></div>`};
   return `<div class="split">
-  <div class="card"><h2>To-do <span class="mu">${doneToday}/${todayTodos.length} done</span></h2>
+  <div class="card"><h2>✅ To-do <span class="mu">${doneToday}/${todayTodos.length} done</span></h2>
   ${todayTodos.length?todayTodos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div>${t.due<today()?`<small class="neg">overdue · ${countdown(t.due)}</small>`:`<small class="mu">${countdown(t.due)}</small>`}</div></div>`).join(''):empty('Nothing due today.')}
   ${todayEvents.map(e=>`<div class="row"><div class="d">${esc(e.name)}</div><span class="tag">${e.category}</span></div>`).join('')}</div>
-  <div class="card"><h2>Goals</h2>${S.goals.length?S.goals.map(miniGoal).join(''):empty('Add a goal below — a holiday, a car, a house.')}</div></div>
+  <div class="card"><h2>🏁 Goals</h2>${S.goals.length?S.goals.map(miniGoal).join(''):empty('Add a goal below — a holiday, a car, a house.')}</div></div>
   ${briefCard()}${reviewCard()}
-  <div class="card"><h2>Week ahead</h2><div class="slider">${days.join('')}</div></div>
-  <div class="card"><h2>Journal</h2><textarea id="journal" placeholder="Write a little note…"></textarea><div class="form"><button class="btn g" data-a="savejournal">Save note</button><span class="mu">${latest?'Last: '+esc(latest.text).slice(0,60):''}</span></div></div>
-  <div class="card"><h2>Goals · add &amp; track</h2><div class="form">${I('title','Goal (e.g. Buy a car)')}${I('target','Target €','number','step="0.01"')}${I('saved','Saved €','number','step="0.01"')}${I('monthly','Per month €','number','step="0.01"')}${I('deadline','Deadline','date')}<button class="btn g" data-a="addgoal">Add goal</button></div>
+  <div class="card"><h2>📅 Week ahead</h2><div class="slider">${days.join('')}</div></div>
+  <div class="card"><h2>📓 Journal</h2><textarea id="journal" placeholder="Write a little note…"></textarea><div class="form"><button class="btn g" data-a="savejournal">Save note</button><span class="mu">${latest?'Last: '+esc(latest.text).slice(0,60):''}</span></div></div>
+  <div class="card"><h2>🎯 Goals · add &amp; track</h2><div class="form">${I('title','Goal (e.g. Buy a car)')}${I('target','Target €','number','step="0.01"')}${I('saved','Saved €','number','step="0.01"')}${I('monthly','Per month €','number','step="0.01"')}${I('deadline','Deadline','date')}<button class="btn g" data-a="addgoal">Add goal</button></div>
   ${S.goals.length?S.goals.map(goalRow).join(''):''}</div>`;
 }
 function goalRow(g){
@@ -185,9 +168,9 @@ function life(){
   const evs=[...S.events].filter(e=>lifeFilter=='all'||e.category==lifeFilter).sort((a,b)=>a.date.localeCompare(b.date));
   const filters=['all','personal','professional','family','social','birthday','hobby'];
   return `<div class="form">${filters.map(c=>`<button class="btn g" data-a="lifefilter" data-id="${c}" style="${lifeFilter==c?'':'opacity:.55'}">${c==='all'?'All':c}</button>`).join('')}</div>
-  <div class="card"><h2>Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}${SEL('category',Object.entries(TC))}<button class="btn g" data-a="atodo">Add task</button></div>
+  <div class="card"><h2>📝 Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}${SEL('category',Object.entries(TC))}<button class="btn g" data-a="atodo">Add task</button></div>
   ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div><small class="mu">${t.due?fdm(t.due)+' · '+countdown(t.due):''} ${!t.done&&t.due&&t.due<today()?'· overdue':''}</small></div>${!t.done&&t.due&&t.due<today()?`<button class="btn g" data-a="snooze" data-id="${t.id}">Snooze 3d</button>`:''}<span class="tag">${t.category||'personal'}</span>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
-  <div class="card"><h2>Add event</h2><div class="form">${I('name','Event')}${I('date','Date','date')}${SEL('category',Object.entries(C))}<button class="btn g" data-a="addevent">Add event</button></div>
+  <div class="card"><h2>📌 Add event</h2><div class="form">${I('name','Event')}${I('date','Date','date')}${SEL('category',Object.entries(C))}<button class="btn g" data-a="addevent">Add event</button></div>
   ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>${habitsCard()}${shoppingCard()}`;
 }
 const parseCSV=t=>{
@@ -215,7 +198,7 @@ const parseCSV=t=>{
 };
 function importCSV(t){
   try{const txns=parseCSV(t);if(!txns.length)msg='No transactions found — check the CSV format.';
-    else{txns.forEach(t=>t.cat=guessCat(t.desc));S.txns=[...S.txns,...txns].slice(-1000);msg=`Imported ${txns.length} transactions.`}}
+    else{txns.forEach(t=>t.cat=guessCat(t.desc));const n=mergeTxns(txns);msg=`Imported ${n} transactions${n<txns.length?` (${txns.length-n} duplicates skipped)`:''}.`}}
   catch(e){msg='Could not read that file — please use a bank CSV export with a header row.'}
   save();draw();
 }
@@ -261,7 +244,7 @@ function incomeSuggestion(){
 function suggestCard(){
   const sugg=billSuggestions(),sal=incomeSuggestion();
   if(!sugg.length&&sal==null)return '';
-  return `<div class="card"><h2>Insights <span class="mu">auto-detected</span></h2>
+  return `<div class="card"><h2>🔍 Insights <span class="mu">auto-detected</span></h2>
   ${sal!=null&&sal!==S.income?`<div class="row"><div class="d"><div>Income detected this month</div><small class="mu">${eur(sal)} in statements</small></div><button class="btn g" data-a="usesalary" data-id="${sal}">Use as income</button></div>`:''}
   ${sugg.map(s=>`<div class="row"><div class="d"><div>${esc(s.desc)}</div><small class="mu">${eur(s.amt)} · monthly · day ${s.day}</small></div><button class="btn g" data-a="addsuggest" data-id="${s.key}">Add bill</button><button class="x" data-a="ignoresugg" data-id="${s.key}" title="Dismiss">✕</button></div>`).join('')}</div>`;
 }
@@ -269,7 +252,7 @@ function budgetCard(){
   const month=today().slice(0,7),spent={};
   S.txns.forEach(t=>{if(t.date&&t.date.slice(0,7)===month&&t.amount<0){const c=t.cat||guessCat(t.desc);spent[c]=(spent[c]||0)-t.amount}});
   const cats=Object.keys(S.budgets);
-  return `<div class="card"><h2>Budgets <span class="mu">${month}</span></h2><div class="form">${SEL('budgetCat',CATS)}${I('budgetAmt','Monthly limit €','number','step="any"')}<button class="btn g" data-a="addbudget">Set limit</button></div>
+  return `<div class="card"><h2>💰 Budgets <span class="mu">${month}</span></h2><div class="form">${SEL('budgetCat',CATS)}${I('budgetAmt','Monthly limit €','number','step="any"')}<button class="btn g" data-a="addbudget">Set limit</button></div>
   ${cats.length?cats.map(c=>{const s=spent[c]||0,b=S.budgets[c],pct=b?Math.min(100,Math.round(s/b*100)):0;return `<div class="goal" style="padding:6px 0"><div class="hl"><span>${c}</span><b class="${b&&s>b?'neg':''}">${eur(s)} / ${eur(b)}</b></div><div class="pb"><i style="width:${pct}%"></i></div><div class="form"><button class="x" data-a="delbudget" data-id="${c}" title="Remove">✕</button></div></div>`}).join(''):empty('Set a monthly spending limit per category.')}</div>`;
 }
 const exportData=()=>JSON.stringify(S);
@@ -285,9 +268,45 @@ function maybeNotify(){
   items.forEach(([key,body])=>{if(S.notified[key]===today())return;try{new Notification('Life',{body})}catch(e){}S.notified[key]=today();changed=true});
   if(changed)save();
 }
+function mergeTxns(list){
+  const existing=new Set(S.txns.map(t=>t.date+'|'+t.desc+'|'+t.amount));
+  const fresh=list.filter(t=>!existing.has(t.date+'|'+t.desc+'|'+t.amount));
+  S.txns=[...S.txns,...fresh].slice(-2000);
+  return fresh.length;
+}
+function parseRevolutText(t){
+  const lines=t.split('\n').map(l=>l.trim()).filter(Boolean);
+  const mon={Jan:1,Feb:2,Mar:3,Apr:4,May:5,Jun:6,Jul:7,Aug:8,Sep:9,Oct:10,Nov:11,Dec:12};
+  let openingBal=null;
+  const sum=lines.find(l=>/Current Account/.test(l)&&(l.match(/€[\d,]+\.\d{2}/g)||[]).length>=4);
+  if(sum){const m=sum.match(/€([\d,]+\.\d{2})/);if(m)openingBal=parseFloat(m[1].replace(/,/g,''))}
+  const out=[];let pending=false,prevBal=openingBal;
+  lines.forEach(l=>{
+    if(/^Pending from/.test(l)){pending=true;return}
+    if(/^Account transactions from/.test(l)){pending=false;return}
+    if(pending)return;
+    const m=l.match(/^([A-Z][a-z]{2}) (\d{1,2}), (\d{4})\s+(.*)$/);
+    if(!m||!mon[m[1]])return;
+    const date=m[3]+'-'+pd2(mon[m[1]])+'-'+pd2(+m[2]);
+    const rest=m[4];
+    const amts=[...rest.matchAll(/€([\d,]+\.\d{2})/g)];
+    if(!amts.length)return;
+    const desc=rest.slice(0,amts[0].index).trim();
+    const first=parseFloat(amts[0][1].replace(/,/g,''));
+    const balance=amts.length>1?parseFloat(amts[amts.length-1][1].replace(/,/g,'')):null;
+    let amount=-first;
+    if(prevBal!=null&&balance!=null){
+      if(Math.abs(prevBal- first-balance)<0.01)amount=-first;
+      else if(Math.abs(prevBal+first-balance)<0.01)amount=first;
+    }
+    if(balance!=null)prevBal=balance;
+    out.push({id:uid(),date,desc:desc||'Transaction',amount,balance});
+  });
+  return out;
+}
 function statementCard(){
   const tin=S.txns.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0),tout=S.txns.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
-  return `<div class="card"><h2>Statements <span class="mu">CSV / PDF import</span></h2><p class="mu" style="margin:0 0 4px;font-size:13px">${msg}</p>
+  return `<div class="card"><h2>📄 Statements <span class="mu">CSV / PDF import</span></h2><p class="mu" style="margin:0 0 4px;font-size:13px">${msg}</p>
   <div class="form"><input type="file" accept=".csv,text/csv" data-a="csvfile"><span class="mu">Revolut, AIB or any bank CSV export</span></div>
   <div class="form"><input type="file" accept=".pdf,application/pdf" data-a="pdf file"><span class="mu">PDF statement or payslip — read on your device</span></div>
   ${S.txns.length?`<p class="mu" style="margin:0 0 4px;font-size:13px">${S.txns.length} transactions · in ${eur(tin)} · out ${eur(tout)}</p>${[...S.txns].slice(-8).reverse().map(t=>`<div class="row"><div class="d"><div>${esc(t.desc)}</div><small class="mu">${t.date?fdm(t.date):''}</small></div><select data-a="tcat" data-id="${t.id}" class="sm">${CATS.map(([v,l])=>`<option value="${v}" ${(t.cat||guessCat(t.desc))==v?'selected':''}>${l}</option>`).join('')}</select><span class="amt ${t.amount<0?'neg':'pos'}">${eur(t.amount)}</span></div>`).join('')}<div class="form"><button class="btn g" data-a="clrtxns">Clear transactions</button></div>`:empty('Import a CSV statement to see transactions here.')}${pdfPreview?`<details><summary class="mu" style="cursor:pointer">Extracted PDF text</summary><pre style="white-space:pre-wrap;font-size:11px;max-height:200px;overflow:auto">${esc(pdfPreview.slice(0,4000))}</pre></details>`:''}</div>`;
@@ -295,7 +314,7 @@ function statementCard(){
 function investCard(){
   const total=S.investments.reduce((s,i)=>s+(+i.qty||0)*(+i.price||0),0);
   const T={stock:'📈 Stock',crypto:'₿ Crypto',other:'💼 Other'};
-  return `<div class="card"><h2>Investments <span class="mu">${eur(total)}</span></h2><div class="form">${I('name','Name (e.g. Bitcoin)')}${SEL('type',Object.entries(T))}${I('qty','Quantity','number','step="any"')}${I('price','Price € each','number','step="any"')}<button class="btn g" data-a="addinv">Add</button></div>
+  return `<div class="card"><h2>📈 Investments <span class="mu">${eur(total)}</span></h2><div class="form">${I('name','Name (e.g. Bitcoin)')}${SEL('type',Object.entries(T))}${I('qty','Quantity','number','step="any"')}${I('price','Price € each','number','step="any"')}<button class="btn g" data-a="addinv">Add</button></div>
   ${S.investments.length?S.investments.map(i=>`<div class="row"><div class="d"><div>${esc(i.name)}</div><small class="mu">${T[i.type]||i.type} · ${i.qty} @ ${eur(i.price)}</small></div><span class="amt">${eur((+i.qty||0)*(+i.price||0))}</span>${del('investments',i.id)}</div>`).join(''):empty('Add stocks, crypto or other investments.')}</div>`;
 }
 function money(){
@@ -304,17 +323,17 @@ function money(){
   const dow=(new Date(today()+'T12:00:00').getDay()+6)%7,mon0=addDay(today(),-dow);
   for(let w=0;w<4;w++){const ws=addDay(mon0,7*w),we=addDay(ws,6),due=weekBills(ws,we),wt=due.reduce((t,b)=>t+(+b.amt||0),0);run-=wt;
     weekRows.push(`<div class="row"><div class="d"><div><b>${fdm(ws)} – ${fdm(we)}</b></div><small class="mu">${due.length?due.map(b=>esc(b.name)).join(', '):'No bills due'}</small></div><span class="amt">${eur(wt)}</span><span class="amt ${run<0?'neg':'pos'}">${eur(run)}</span></div>`);}
-  return `<div class="card"><h2>Budget</h2><div class="form">${I('income','Monthly income €','number','step="0.01"')}<button class="btn g" data-a="saveincome">Save income</button></div>
+  return `<div class="card"><h2>💶 Budget</h2><div class="form">${I('income','Monthly income €','number','step="0.01"')}<button class="btn g" data-a="saveincome">Save income</button></div>
   <div class="grid"><div class="stat"><small>Income</small><b>${eur(S.income||0)}/mo</b></div><div class="stat"><small>Bills / month</small><b>${eur(billsTotal)}</b></div><div class="stat"><small>Left after bills</small><b class="${(S.income||0)-billsTotal<0?'neg':'pos'}">${eur((S.income||0)-billsTotal)}</b></div><div class="stat"><small>Total debt</small><b class="neg">${eur(debt)}</b></div></div>
   <p class="mu" style="margin:0;font-size:13px">Loan payments: ${eur(mp)}/mo · Total money: ${eur(hold)}</p></div>
-  <div class="card"><h2>Accounts</h2><div class="form">${I('name','Account')}${I('balance','Balance €','number','step="0.01"')}<button class="btn g" data-a="addacc">Add</button></div>
+  <div class="card"><h2>🏦 Accounts</h2><div class="form">${I('name','Account')}${I('balance','Balance €','number','step="0.01"')}<button class="btn g" data-a="addacc">Add</button></div>
   ${S.accounts.length?S.accounts.map(a=>`<div class="row"><div class="d">${esc(a.name)}</div><input class="sm" type="number" step="0.01" data-a="abal" data-id="${a.id}" value="${a.balance}" placeholder="Balance">${del('accounts',a.id)}</div>`).join(''):empty('Add your accounts.')}</div>
-  <div class="card"><h2>Bills</h2><div class="form">${I('name','Bill')}${I('amt','Amount €','number','step="0.01"')}${I('day','Day of month','number','min="1" max="31"')}<button class="btn g" data-a="addbill">Add</button></div>
+  <div class="card"><h2>🧾 Bills</h2><div class="form">${I('name','Bill')}${I('amt','Amount €','number','step="0.01"')}${I('day','Day of month','number','min="1" max="31"')}<button class="btn g" data-a="addbill">Add</button></div>
   ${S.bills.length?S.bills.map(b=>`<div class="row"><input type="checkbox" data-a="bpaid" data-id="${b.id}" ${(b.paid||{})[nextDue(b).slice(0,7)]?'checked':''} title="Paid this month"><div class="d"><div>${esc(b.name)}</div><small class="mu">${eur(b.amt)} · day ${b.day} · next ${fdm(nextDue(b))}</small></div>${del('bills',b.id)}</div>`).join(''):empty('Add your recurring bills.')}</div>
-  <div class="card"><h2>Loans &amp; debt</h2><div class="form">${I('name','Loan')}${I('balance','Balance €','number','step="0.01"')}${I('payment','Per month €','number','step="0.01"')}<button class="btn g" data-a="addloan">Add</button></div>
+  <div class="card"><h2>💳 Loans &amp; debt</h2><div class="form">${I('name','Loan')}${I('balance','Balance €','number','step="0.01"')}${I('payment','Per month €','number','step="0.01"')}<button class="btn g" data-a="addloan">Add</button></div>
   ${S.loans.length?S.loans.map(l=>`<div class="row"><div class="d"><b>${esc(l.name)}</b></div><input class="sm" type="number" step="0.01" data-a="lbal" data-id="${l.id}" value="${l.balance}" placeholder="Balance"><input class="sm" type="number" step="0.01" data-a="lpay" data-id="${l.id}" value="${l.payment||''}" placeholder="Per month">${del('loans',l.id)}</div>`).join(''):empty('Add your loans and debts.')}</div>
   ${suggestCard()}${budgetCard()}${statementCard()}${investCard()}
-  <div class="card"><h2>Next 4 weeks</h2><p class="mu" style="margin:0 0 4px;font-size:13px">Due this week · projected balance</p>${weekRows.join('')}</div>`;
+  <div class="card"><h2>🗓️ Next 4 weeks</h2><p class="mu" style="margin:0 0 4px;font-size:13px">Due this week · projected balance</p>${weekRows.join('')}</div>`;
 }
 function mediaItem(k,it){
   const open=mediaOpen==it.id;
@@ -330,14 +349,14 @@ function media(){
 }
 function settingsModal(){
   if(!settingsOpen)return '';
-  return `<div class="modal" data-a="closemodal"><div class="card" data-stop><h2>Settings</h2><div class="form">${I('name','Your name','text',`value="${esc(S.name)}"`)}${I('low','Low balance alert €','number','step="50"',`value="${S.lowBalance||200}"`)}${I('location','Your city (for weather)','text',`value="${esc(S.location)}"`)}<button class="btn" data-a="savesettings">Save</button><button class="btn g" data-a="ics">Calendar (.ics)</button><button class="btn g" data-a="export">Export data</button><button class="btn g" data-a="notify">Notifications</button><button class="btn g" data-a="closemodal">Close</button></div><div class="form"><input type="file" accept=".json,application/json" data-a="importfile"><span class="mu">Import backup (.json)</span></div>
+  return `<div class="modal" data-a="closemodal"><div class="card" data-stop><h2>⚙️ Settings</h2><div class="form">${I('name','Your name','text',`value="${esc(S.name)}"`)}${I('low','Low balance alert €','number','step="50"',`value="${S.lowBalance||200}"`)}${I('location','Your city (for weather)','text',`value="${esc(S.location)}"`)}<button class="btn" data-a="savesettings">Save</button><button class="btn g" data-a="ics">Calendar (.ics)</button><button class="btn g" data-a="export">Export data</button><button class="btn g" data-a="notify">Notifications</button><button class="btn g" data-a="closemodal">Close</button></div><div class="form"><input type="file" accept=".json,application/json" data-a="importfile"><span class="mu">Import backup (.json)</span></div>
   <p class="mu" style="margin:0;font-size:13px">${msg}</p></div></div>`;
 }
 const AFF=['Be kind to yourself today.','Small steps still count.','You are doing better than you think.','Rest is productive too.','Progress, not perfection.','Breathe. You have got this.'];
 function habitsCard(){
   const streak=h=>{let n=0,d=h.log.includes(today())?today():addDay(today(),-1);while(h.log.includes(d)){n++;d=addDay(d,-1)}return n};
   const t=today();
-  return `<div class="card"><h2>Habits</h2><div class="form">${I('name','Habit (e.g. Exercise)')}<button class="btn g" data-a="ahabit">Add habit</button></div>
+  return `<div class="card"><h2>🔥 Habits</h2><div class="form">${I('name','Habit (e.g. Exercise)')}<button class="btn g" data-a="ahabit">Add habit</button></div>
   ${S.habits.length?S.habits.map(h=>`<div class="row"><input type="checkbox" data-a="hdone" data-id="${h.id}" ${h.log.includes(t)?'checked':''}><div class="d"><div>${esc(h.name)}</div><small class="mu">🔥 ${streak(h)} day streak</small></div>${del('habits',h.id)}</div>`).join(''):empty('Add a habit to build a streak.')}</div>`;
 }
 const WX=c=>c==0?'☀️':c<=3?'⛅':c<=48?'🌫️':c<=57?'🌦️':c<=67?'🌧️':c<=77?'🌨️':c<=82?'🌦️':'⛈️';
@@ -358,7 +377,7 @@ const MOOD_EMOJI=['😞','😕','😐','🙂','😄'];
 function todayMood(){return S.moods.find(m=>m.date==today())}
 function moodCard(){
   const t=todayMood(),avg=a=>{const l=S.moods.filter(m=>m[a]);return l.length?Math.round(l.reduce((s,m)=>s+m[a],0)/l.length*10)/10:null};
-  return `<div class="card"><h2>Mood check-in</h2><p class="mu" style="margin:0 0 6px;font-size:13px">How are you feeling today?</p>
+  return `<div class="card"><h2>😊 Mood check-in</h2><p class="mu" style="margin:0 0 6px;font-size:13px">How are you feeling today?</p>
   <div class="form">${MOOD_EMOJI.map((e,i)=>`<button class="btn g" data-a="setmood" data-id="${i+1}" style="${t&&t.mood==i+1?'border-color:var(--ac)':''}">${e}</button>`).join('')}</div>
   <div class="form"><span class="mu" style="font-size:13px">Energy</span>${[1,2,3,4,5].map(n=>`<button class="btn g" data-a="setenergy" data-id="${n}" style="${t&&t.energy==n?'border-color:var(--ac)':''}">${n}</button>`).join('')}</div>
   <small class="mu">Averages: mood ${avg('mood')??'—'}/5 · energy ${avg('energy')??'—'}/5</small></div>`;
@@ -366,7 +385,7 @@ function moodCard(){
 function sleepCard(){
   const t=today(),w=S.water[t]||0,last=S.sleep[0];
   const week=S.sleep.filter(s=>s.date>=addDay(t,-6)),avgH=week.length?Math.round(week.reduce((s,x)=>s+x.hours,0)/week.length*10)/10:null;
-  return `<div class="card"><h2>Sleep &amp; water</h2><div class="form">${I('hours','Sleep hours','number','step="0.5"','min="0" max="24"')}<button class="btn g" data-a="savesleep">Log sleep</button></div>
+  return `<div class="card"><h2>💤 Sleep &amp; water</h2><div class="form">${I('hours','Sleep hours','number','step="0.5"','min="0" max="24"')}<button class="btn g" data-a="savesleep">Log sleep</button></div>
   <small class="mu">${last?`Last: ${last.hours}h · ${fdm(last.date)}`:'No sleep logged'} · 7-day avg ${avgH??'—'}h</small>
   <div class="form"><span class="mu" style="font-size:13px">Water today: ${w} glasses</span><button class="btn g" data-a="water" data-id="minus">−</button><button class="btn g" data-a="water" data-id="plus">+</button></div></div>`;
 }
@@ -376,7 +395,7 @@ function reviewCard(){
   const notes=S.journal.filter(j=>j.date>=from).length;
   const weekTodos=S.todos.filter(t=>t.due&&t.due>=from&&t.due<=today()),done=weekTodos.filter(t=>t.done).length;
   const moods=S.moods.filter(m=>m.date>=from&&m.mood),avgM=moods.length?Math.round(moods.reduce((s,m)=>s+m.mood,0)/moods.length*10)/10:null;
-  return `<div class="card"><h2>Week in review</h2><div class="grid">
+  return `<div class="card"><h2>📊 Week in review</h2><div class="grid">
   <div class="stat"><small>Money in</small><b class="pos">${eur(inn)}</b></div>
   <div class="stat"><small>Money out</small><b class="neg">${eur(out)}</b></div>
   <div class="stat"><small>Tasks done</small><b>${done}/${weekTodos.length}</b></div>
@@ -389,7 +408,7 @@ function briefCard(){
   const over=S.todos.filter(t=>!t.done&&t.due&&t.due<today()).sort((a,b)=>a.due.localeCompare(b.due))[0];
   const t=todayMood();
   const w=weather&&weather.daily?`${WX(weather.daily.weathercode[0])} ${Math.round(weather.daily.temperature_2m_max[0])}° in ${esc(weather.city)}`:'Set your city in Settings for weather';
-  return `<div class="card"><h2>Morning brief</h2>
+  return `<div class="card"><h2>🌅 Morning brief</h2>
   <div class="row"><div class="d">${w}</div></div>
   <div class="row"><div class="d">${remaining} task${remaining==1?'':'s'} due today · ${events} event${events==1?'':'s'}</div></div>
   <div class="row"><div class="d">${over?`Follow up: <b>${esc(over.text)}</b> (due ${countdown(over.due)})`:'No follow-ups waiting.'}</div></div>
@@ -398,12 +417,12 @@ function briefCard(){
 function wellness(){
   const idx=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5)%AFF.length;
   const mm=String(Math.floor(medLeft/60)).padStart(2,'0'),ss=String(medLeft%60).padStart(2,'0');
-  return `<div class="card"><h2>Meditation</h2><p class="mu" style="margin:0 0 8px;font-size:13px">A quiet moment for yourself.</p>
+  return `<div class="card"><h2>🧘 Meditation</h2><p class="mu" style="margin:0 0 8px;font-size:13px">A quiet moment for yourself.</p>
   <div class="form"><select data-a="medmin">${[1,5,10,15].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select><button class="btn g" data-a="medstart">Start</button><button class="btn g" data-a="medstop">Stop</button></div>
   <div style="font-size:28px;font-weight:700;text-align:center;padding:8px">${medLeft?mm+':'+ss:'Ready 🧘'}</div></div>
-  <div class="card"><h2>Today's reminder</h2><p style="margin:0">${AFF[idx]}</p></div>
+  <div class="card"><h2>✨ Today's reminder</h2><p style="margin:0">${AFF[idx]}</p></div>
   ${moodCard()}${sleepCard()}
-  <div class="card"><h2>Journal</h2><div class="form"><textarea id="jtext" placeholder="Write a little note…"></textarea><button class="btn g" data-a="jadd">Add</button></div>
+  <div class="card"><h2>📓 Journal</h2><div class="form"><textarea id="jtext" placeholder="Write a little note…"></textarea><button class="btn g" data-a="jadd">Add</button></div>
   ${S.journal.length?S.journal.map(j=>`<div class="row"><div class="d"><div>${esc(j.text)}</div><small class="mu">${fdm(j.date)}</small></div>${del('journal',j.id)}</div>`).join(''):empty('No entries yet.')}</div>`;
 }
 function buildICS(){
@@ -425,7 +444,7 @@ function downloadICS(){
 }
 const parseIngredients=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+(?:\.\d+)?)\s+(.*)$/);return m?{qty:+m[1],item:m[2]}:{qty:null,item:l}});
 function shoppingCard(){
-  return `<div class="card"><h2>Shopping list</h2><div class="form">${I('text','Add item')}<button class="btn g" data-a="addshop">Add</button></div>
+  return `<div class="card"><h2>🛒 Shopping list</h2><div class="form">${I('text','Add item')}<button class="btn g" data-a="addshop">Add</button></div>
   ${S.shopping.length?S.shopping.map(x=>`<div class="row"><input type="checkbox" data-a="sdone" data-id="${x.id}" ${x.done?'checked':''}><div class="d"><div style="${x.done?'text-decoration:line-through':''}">${esc(x.text)}</div></div>${del('shopping',x.id)}</div>`).join(''):empty('Your shopping list is empty. Plan meals to generate ingredients.')}</div>`;
 }
 function genPlan(){
@@ -444,11 +463,11 @@ function genPlan(){
 function meals(){
   const weekEnd=addDay(today(),7);
   const plan=[...S.plan].filter(p=>p.date>=today()&&p.date<=weekEnd).sort((a,b)=>a.date.localeCompare(b.date));
-  return `<div class="card"><h2>Add recipe</h2><div class="form">${I('name','Recipe name')}${I('servings','Servings','number','min="1"')}<textarea name="ingredients" id="recipeIng" placeholder="Ingredients, one per line — e.g. 2 cups rice&#10;500 g chicken"></textarea><button class="btn g" data-a="addrecipe">Add recipe</button></div>
+  return `<div class="card"><h2>🍳 Add recipe</h2><div class="form">${I('name','Recipe name')}${I('servings','Servings','number','min="1"')}<textarea name="ingredients" id="recipeIng" placeholder="Ingredients, one per line — e.g. 2 cups rice&#10;500 g chicken"></textarea><button class="btn g" data-a="addrecipe">Add recipe</button></div>
   ${S.recipes.length?S.recipes.map(r=>`<div class="card" style="margin:8px 0;padding:12px"><div class="hl"><b>${esc(r.name)}</b><span class="mu">${r.servings} servings</span></div><small class="mu">${r.ingredients.map(i=>esc((i.qty?i.qty+' ':'')+i.item)).join(' · ')}</small>${del('recipes',r.id)}</div>`).join(''):empty('Paste a recipe to get started.')}</div>
-  <div class="card"><h2>Plan meals (next 7 days)</h2><div class="form">${I('date','Date','date')}${SEL('meal',[['lunch','Lunch'],['dinner','Dinner']])}${SEL('recipeId',S.recipes.map(r=>[r.id,r.name]))}${I('servings','Servings','number','min="1"')}<button class="btn g" data-a="addplan">Add to plan</button></div>
+  <div class="card"><h2>🥗 Plan meals (next 7 days)</h2><div class="form">${I('date','Date','date')}${SEL('meal',[['lunch','Lunch'],['dinner','Dinner']])}${SEL('recipeId',S.recipes.map(r=>[r.id,r.name]))}${I('servings','Servings','number','min="1"')}<button class="btn g" data-a="addplan">Add to plan</button></div>
   ${plan.length?plan.map(p=>{const r=S.recipes.find(r=>r.id==p.recipeId);return `<div class="row"><div class="d"><div>${esc(r?r.name:'Recipe')}</div><small class="mu">${fdm(p.date)} · ${p.meal} · ${p.servings} servings</small></div>${del('plan',p.id)}</div>`}).join(''):empty('No meals planned.')}</div>
-  <div class="card"><h2>Generate</h2><p class="mu" style="margin:0 0 8px;font-size:13px">Calculates ingredients for planned meals, adds them to your shopping list, and adds cooking to-dos.</p><div class="form"><button class="btn" data-a="genplan">Generate shopping list &amp; to-dos</button><span class="mu">${esc(msg)}</span></div></div>`;
+  <div class="card"><h2>⚡ Generate</h2><p class="mu" style="margin:0 0 8px;font-size:13px">Calculates ingredients for planned meals, adds them to your shopping list, and adds cooking to-dos.</p><div class="form"><button class="btn" data-a="genplan">Generate shopping list &amp; to-dos</button><span class="mu">${esc(msg)}</span></div></div>`;
 }
 function draw(){
   document.getElementById('greet').textContent='Hello'+(S.name?', '+S.name:'')+'!';
@@ -527,7 +546,7 @@ document.addEventListener('change',e=>{
   if(a=='mcheck'){const lst=S.media[b.dataset.t],it=lst&&lst.find(x=>x.id==b.dataset.i),c=it&&it.checks[+b.dataset.c];if(c)c.done=b.checked}
   if(a=='hdone'){const h=S.habits.find(x=>x.id==id);if(h){const t=today();h.log=h.log.includes(t)?h.log.filter(d=>d!=t):[...h.log,t]}}
   if(a=='csvfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>importCSV(String(r.result));r.readAsText(f);return}
-  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{if(!t.trim()){msg='No text found — this PDF is likely a scanned image, which needs OCR.';draw();return}pdfPreview=t;const txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));S.txns=[...S.txns,...txns].slice(-1000);msg=`PDF read: imported ${txns.length} transaction${txns.length==1?'':'s'}.`}else msg='PDF read — no transactions detected. Extracted text shown below.';save();draw()}).catch(e=>{msg='PDF error: '+(e&&e.message?String(e.message).slice(0,90):'could not read file');draw()});return}
+  if(a=='pdf file'){const f=b.files&&b.files[0];if(!f)return;msg='Reading PDF…';draw();readPdf(f).then(t=>{if(!t.trim()){msg='No text found — this PDF is likely a scanned image, which needs OCR.';draw();return}pdfPreview=t;let txns=/revolut/i.test(t)?parseRevolutText(t):parseStatementText(t);if(!txns.length)txns=parseStatementText(t);if(txns.length){txns.forEach(t=>t.cat=guessCat(t.desc));const n=mergeTxns(txns);msg=`PDF read: imported ${n} transaction${n==1?'':'s'}${n<txns.length?` (${txns.length-n} duplicates skipped)`:''}.`}else msg='PDF read — no transactions detected. Extracted text shown below.';save();draw()}).catch(e=>{msg='PDF error: '+(e&&e.message?String(e.message).slice(0,90):'could not read file');draw()});return}
   if(a=='sdone'){const x=S.shopping.find(x=>x.id==id);if(x)x.done=b.checked}
   if(a=='tcat'){const t=S.txns.find(x=>x.id==id);if(t)t.cat=b.value}
   if(a=='importfile'){const f=b.files&&b.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const p=JSON.parse(String(r.result));if(!p||typeof p!=='object'||!Array.isArray(p.todos))throw 0;S=Object.assign(S,p);msg='Backup imported.'}catch(e){msg='Invalid backup file.'}save();draw()};r.readAsText(f);return}
