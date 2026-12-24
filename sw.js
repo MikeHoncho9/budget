@@ -1,5 +1,5 @@
-const CACHE = 'budget-v7';
-const ASSETS = ['./budget.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
+const CACHE = 'life-v3';
+const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -20,6 +20,6 @@ self.addEventListener('fetch', e => {
       const copy = res.clone();
       caches.open(CACHE).then(c => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match('./budget.html')))
+    }).catch(() => caches.match('./index.html')))
   );
 });
