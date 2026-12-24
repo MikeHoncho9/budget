@@ -116,7 +116,7 @@ body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 <div id="modal"></div>
 <script>
 const K='life-v1';
-let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],txns:[],investments:[],budgets:{},notified:{},ignored:[],media:{books:[],tv:[],games:[]}};
+let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],txns:[],investments:[],budgets:{},notified:{},ignored:[],moods:[],sleep:[],water:{},media:{books:[],tv:[],games:[]}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 let tab='ov',settingsOpen=false,mediaOpen=null,msg='',lifeFilter='all',medLeft=0,medTimer=null,weather=null,weatherLoading=false,pdfPreview='';
 const now=new Date();
@@ -159,6 +159,7 @@ function home(){
   ${todayTodos.length?todayTodos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div>${t.due<today()?`<small class="neg">overdue · ${countdown(t.due)}</small>`:`<small class="mu">${countdown(t.due)}</small>`}</div></div>`).join(''):empty('Nothing due today.')}
   ${todayEvents.map(e=>`<div class="row"><div class="d">${esc(e.name)}</div><span class="tag">${e.category}</span></div>`).join('')}</div>
   <div class="card"><h2>Goals</h2>${S.goals.length?S.goals.map(miniGoal).join(''):empty('Add a goal below — a holiday, a car, a house.')}</div></div>
+  ${briefCard()}${reviewCard()}
   <div class="card"><h2>Week ahead</h2><div class="slider">${days.join('')}</div></div>
   <div class="card"><h2>Journal</h2><textarea id="journal" placeholder="Write a little note…"></textarea><div class="form"><button class="btn g" data-a="savejournal">Save note</button><span class="mu">${latest?'Last: '+esc(latest.text).slice(0,60):''}</span></div></div>
   <div class="card"><h2>Goals · add &amp; track</h2><div class="form">${I('title','Goal (e.g. Buy a car)')}${I('target','Target €','number','step="0.01"')}${I('saved','Saved €','number','step="0.01"')}${I('monthly','Per month €','number','step="0.01"')}${I('deadline','Deadline','date')}<button class="btn g" data-a="addgoal">Add goal</button></div>
@@ -183,7 +184,7 @@ function life(){
   const filters=['all','personal','professional','family','social','birthday','hobby'];
   return `<div class="form">${filters.map(c=>`<button class="btn g" data-a="lifefilter" data-id="${c}" style="${lifeFilter==c?'':'opacity:.55'}">${c==='all'?'All':c}</button>`).join('')}</div>
   <div class="card"><h2>Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}${SEL('category',Object.entries(TC))}<button class="btn g" data-a="atodo">Add task</button></div>
-  ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div><small class="mu">${t.due?fdm(t.due)+' · '+countdown(t.due):''} ${!t.done&&t.due&&t.due<today()?'· overdue':''}</small></div><span class="tag">${t.category||'personal'}</span>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
+  ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div><small class="mu">${t.due?fdm(t.due)+' · '+countdown(t.due):''} ${!t.done&&t.due&&t.due<today()?'· overdue':''}</small></div>${!t.done&&t.due&&t.due<today()?`<button class="btn g" data-a="snooze" data-id="${t.id}">Snooze 3d</button>`:''}<span class="tag">${t.category||'personal'}</span>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
   <div class="card"><h2>Add event</h2><div class="form">${I('name','Event')}${I('date','Date','date')}${SEL('category',Object.entries(C))}<button class="btn g" data-a="addevent">Add event</button></div>
   ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>${habitsCard()}${shoppingCard()}`;
 }
@@ -278,6 +279,7 @@ function maybeNotify(){
   const items=[];
   S.bills.forEach(b=>{const dd=days(nextDue(b));if(dd>=0&&dd<=7)items.push(['bill-'+b.id,`Bill "${b.name}" due ${countdown(nextDue(b))} · ${eur(b.amt)}`])});
   S.goals.forEach(g=>{if(!g.deadline)return;const dd=days(g.deadline);if(dd>=0&&dd<=7)items.push(['goal-'+g.id,`${g.title} deadline ${countdown(g.deadline)}`])});
+  S.todos.forEach(t=>{if(!t.done&&t.due&&t.due<today()&&!S.notified['todo-'+t.id])items.push(['todo-'+t.id,`Follow up: "${t.text}" was due ${countdown(t.due)}`])});
   let changed=false;
   items.forEach(([key,body])=>{if(S.notified[key]===today())return;try{new Notification('Life',{body})}catch(e){}S.notified[key]=today();changed=true});
   if(changed)save();
@@ -351,6 +353,47 @@ async function loadWeather(){
   weatherLoading=false;
   draw();
 }
+const MOOD_EMOJI=['😞','😕','😐','🙂','😄'];
+function todayMood(){return S.moods.find(m=>m.date==today())}
+function moodCard(){
+  const t=todayMood(),avg=a=>{const l=S.moods.filter(m=>m[a]);return l.length?Math.round(l.reduce((s,m)=>s+m[a],0)/l.length*10)/10:null};
+  return `<div class="card"><h2>Mood check-in</h2><p class="mu" style="margin:0 0 6px;font-size:13px">How are you feeling today?</p>
+  <div class="form">${MOOD_EMOJI.map((e,i)=>`<button class="btn g" data-a="setmood" data-id="${i+1}" style="${t&&t.mood==i+1?'border-color:var(--ac)':''}">${e}</button>`).join('')}</div>
+  <div class="form"><span class="mu" style="font-size:13px">Energy</span>${[1,2,3,4,5].map(n=>`<button class="btn g" data-a="setenergy" data-id="${n}" style="${t&&t.energy==n?'border-color:var(--ac)':''}">${n}</button>`).join('')}</div>
+  <small class="mu">Averages: mood ${avg('mood')??'—'}/5 · energy ${avg('energy')??'—'}/5</small></div>`;
+}
+function sleepCard(){
+  const t=today(),w=S.water[t]||0,last=S.sleep[0];
+  const week=S.sleep.filter(s=>s.date>=addDay(t,-6)),avgH=week.length?Math.round(week.reduce((s,x)=>s+x.hours,0)/week.length*10)/10:null;
+  return `<div class="card"><h2>Sleep &amp; water</h2><div class="form">${I('hours','Sleep hours','number','step="0.5"','min="0" max="24"')}<button class="btn g" data-a="savesleep">Log sleep</button></div>
+  <small class="mu">${last?`Last: ${last.hours}h · ${fdm(last.date)}`:'No sleep logged'} · 7-day avg ${avgH??'—'}h</small>
+  <div class="form"><span class="mu" style="font-size:13px">Water today: ${w} glasses</span><button class="btn g" data-a="water" data-id="minus">−</button><button class="btn g" data-a="water" data-id="plus">+</button></div></div>`;
+}
+function reviewCard(){
+  const from=addDay(today(),-6),week=S.txns.filter(t=>t.date&&t.date>=from&&t.date<=today());
+  const inn=week.filter(t=>t.amount>0).reduce((s,t)=>s+t.amount,0),out=week.filter(t=>t.amount<0).reduce((s,t)=>s-t.amount,0);
+  const notes=S.journal.filter(j=>j.date>=from).length;
+  const weekTodos=S.todos.filter(t=>t.due&&t.due>=from&&t.due<=today()),done=weekTodos.filter(t=>t.done).length;
+  const moods=S.moods.filter(m=>m.date>=from&&m.mood),avgM=moods.length?Math.round(moods.reduce((s,m)=>s+m.mood,0)/moods.length*10)/10:null;
+  return `<div class="card"><h2>Week in review</h2><div class="grid">
+  <div class="stat"><small>Money in</small><b class="pos">${eur(inn)}</b></div>
+  <div class="stat"><small>Money out</small><b class="neg">${eur(out)}</b></div>
+  <div class="stat"><small>Tasks done</small><b>${done}/${weekTodos.length}</b></div>
+  <div class="stat"><small>Journal notes</small><b>${notes}</b></div>
+  <div class="stat"><small>Avg mood</small><b>${avgM??'—'}${avgM?'/5':''}</b></div></div></div>`;
+}
+function briefCard(){
+  const remaining=S.todos.filter(t=>!t.done&&t.due&&t.due<=today()).length;
+  const events=S.events.filter(e=>e.date==today()).length;
+  const over=S.todos.filter(t=>!t.done&&t.due&&t.due<today()).sort((a,b)=>a.due.localeCompare(b.due))[0];
+  const t=todayMood();
+  const w=weather&&weather.daily?`${WX(weather.daily.weathercode[0])} ${Math.round(weather.daily.temperature_2m_max[0])}° in ${esc(weather.city)}`:'Set your city in Settings for weather';
+  return `<div class="card"><h2>Morning brief</h2>
+  <div class="row"><div class="d">${w}</div></div>
+  <div class="row"><div class="d">${remaining} task${remaining==1?'':'s'} due today · ${events} event${events==1?'':'s'}</div></div>
+  <div class="row"><div class="d">${over?`Follow up: <b>${esc(over.text)}</b> (due ${countdown(over.due)})`:'No follow-ups waiting.'}</div></div>
+  <div class="row"><div class="d">${t?`Today: ${MOOD_EMOJI[t.mood-1]||'😐'} · energy ${t.energy||'—'}/5`:'How are you feeling? Check in in Wellness.'}</div></div></div>`;
+}
 function wellness(){
   const idx=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5)%AFF.length;
   const mm=String(Math.floor(medLeft/60)).padStart(2,'0'),ss=String(medLeft%60).padStart(2,'0');
@@ -358,6 +401,7 @@ function wellness(){
   <div class="form"><select data-a="medmin">${[1,5,10,15].map(m=>`<option value="${m}">${m} min</option>`).join('')}</select><button class="btn g" data-a="medstart">Start</button><button class="btn g" data-a="medstop">Stop</button></div>
   <div style="font-size:28px;font-weight:700;text-align:center;padding:8px">${medLeft?mm+':'+ss:'Ready 🧘'}</div></div>
   <div class="card"><h2>Today's reminder</h2><p style="margin:0">${AFF[idx]}</p></div>
+  ${moodCard()}${sleepCard()}
   <div class="card"><h2>Journal</h2><div class="form"><textarea id="jtext" placeholder="Write a little note…"></textarea><button class="btn g" data-a="jadd">Add</button></div>
   ${S.journal.length?S.journal.map(j=>`<div class="row"><div class="d"><div>${esc(j.text)}</div><small class="mu">${fdm(j.date)}</small></div>${del('journal',j.id)}</div>`).join(''):empty('No entries yet.')}</div>`;
 }
@@ -460,6 +504,10 @@ document.addEventListener('click',e=>{
   if(a=='addsuggest'){const s=billSuggestions().find(x=>x.key==id);if(s)S.bills.push({id:uid(),name:s.desc,amt:s.amt,day:s.day,paid:{}});msg='Bill added.'}
   if(a=='ignoresugg'){if(!S.ignored.includes(id))S.ignored.push(id)}
   if(a=='usesalary'){S.income=+id||S.income;msg='Income updated from statements.'}
+  if(a=='setmood'||a=='setenergy'){const f=a=='setmood'?'mood':'energy';let t=S.moods.find(m=>m.date==today());if(!t){t={id:uid(),date:today(),mood:0,energy:0};S.moods.push(t)}t[f]=+id;save()}
+  if(a=='savesleep'){const h=num(o.hours);if(h>0&&h<=24)S.sleep=[{id:uid(),date:today(),hours:h},...S.sleep.filter(s=>s.date!=today())].slice(0,60)}
+  if(a=='water'){S.water[today()]=Math.max(0,(S.water[today()]||0)+(id=='plus'?1:-1))}
+  if(a=='snooze'){const t=S.todos.find(x=>x.id==id);if(t)t.due=addDay(today(),3)}
   if(a=='addgoal'){if(!o.title)return;S.goals.push({id:uid(),title:o.title,target:num(o.target)||0,saved:num(o.saved)||0,monthly:num(o.monthly)||0,deadline:o.deadline||''})}
   if(a=='saveincome'){S.income=num(o.income)||0;msg='Income saved.'}
   if(a=='madd'){const lst=S.media[id];if(lst&&o.title)lst.push({id:uid(),title:o.title,rating:0,done:false,checks:DEF_CHECKS[id].map(l=>({label:l,done:false}))})}
