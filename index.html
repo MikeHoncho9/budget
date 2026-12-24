@@ -86,6 +86,29 @@ textarea{width:100%;min-height:70px;resize:vertical}
 #wchip{white-space:nowrap}
 @media(max-width:560px){input,select,textarea{font-size:16px}main{padding:6px 10px 30px}header.top{padding:14px 10px 6px}}
 @media(max-width:560px){nav button{font-size:11px;padding:10px 2px}}
+
+/* nsure.ai-style floatiness: springy easing, rising entrances, floating pill nav */
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+header.top{animation:rise .55s cubic-bezier(.22,1,.36,1) both}
+h1{animation:floaty 6s ease-in-out infinite}
+main .card{animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+main .card:nth-child(2){animation-delay:.05s}
+main .card:nth-child(3){animation-delay:.1s}
+main .card:nth-child(4){animation-delay:.15s}
+main .card:nth-child(5){animation-delay:.2s}
+main .card:nth-child(6){animation-delay:.25s}
+.card{transition:transform .45s cubic-bezier(.22,1,.36,1),border-color .25s,filter .25s}
+.card:hover{transform:translateY(-4px)}
+.btn{transition:transform .35s cubic-bezier(.22,1,.36,1),filter .2s}
+.btn:hover{transform:translateY(-2px)}
+input,select,textarea{transition:border-color .25s,box-shadow .25s,transform .35s cubic-bezier(.22,1,.36,1)}
+input:focus,select:focus,textarea:focus{transform:translateY(-1px)}
+nav{left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));border:1px solid var(--bd);border-radius:999px;background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(18px) saturate(1.4);box-shadow:0 12px 40px -12px rgba(0,0,0,.6)}
+nav button{border-radius:999px;transition:transform .35s cubic-bezier(.22,1,.36,1),background .2s,color .2s,border-color .2s}
+nav button:hover:not(.on){transform:translateY(-2px)}
+body{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body>
 <header class="top"><div><h1 id="greet"></h1><div class="mu" id="sub"></div></div><div class="headright"><span id="wchip"></span><div id="date"></div><button class="gear" data-a="settings" title="Settings">⚙</button></div></header>
 <main id="v"></main>
