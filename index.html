@@ -79,6 +79,7 @@ textarea{width:100%;min-height:70px;resize:vertical}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center;z-index:30;padding:16px}
 .modal .card{width:100%;max-width:420px;margin:0}
 @media(max-width:560px){input,select,textarea{font-size:16px}main{padding:6px 10px 30px}header.top{padding:14px 10px 6px}}
+@media(max-width:560px){nav button{font-size:12px;padding:10px 2px}}
 </style></head><body>
 <header class="top"><div><h1 id="greet"></h1><div class="mu" id="sub"></div></div><div><div id="date"></div><button class="gear" data-a="settings" title="Settings">⚙</button></div></header>
 <main id="v"></main>
@@ -86,7 +87,7 @@ textarea{width:100%;min-height:70px;resize:vertical}
 <div id="modal"></div>
 <script>
 const K='life-v1';
-let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],media:{books:[],tv:[],games:[]}};
+let S={name:'',location:'',lowBalance:200,income:0,accounts:[],bills:[],loans:[],todos:[],events:[],journal:[],goals:[],habits:[],recipes:[],plan:[],shopping:[],media:{books:[],tv:[],games:[]}};
 try{const r=localStorage.getItem(K);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
 let tab='ov',settingsOpen=false,mediaOpen=null,msg='',lifeFilter='all',medLeft=0,medTimer=null,weather=null,weatherLoading=false;
 const now=new Date();
@@ -107,7 +108,7 @@ const SEL=(n,o)=>`<select name="${n}">${o.map(([v,l])=>`<option value="${v}">${l
 const get=el=>{const f=el.closest('.form'),o={};f.querySelectorAll('[name]').forEach(i=>o[i.name]=i.value.trim());return o};
 const del=(k,id)=>`<button class="x" data-a="del" data-k="${k}" data-id="${id}" title="Delete">✕</button>`;
 const empty=t=>`<div class="empty">${t}</div>`;
-const TABS=[['ov','🏠 Home'],['life','🌱 Life'],['money','💶 Money'],['media','🎬 Media'],['wellness','🧘 Wellness']];
+const TABS=[['ov','🏠 Home'],['life','🌱 Life'],['money','💶 Money'],['media','🎬 Media'],['meals','🍽️ Meals'],['wellness','🧘 Wellness']];
 const DEF_CHECKS={books:['Started','Finished','Reviewed'],tv:['Started','Caught up','Reviewed'],games:['Started','Finished','Reviewed']};
 const nextDue=b=>{const [y,m]=today().split('-').map(Number),cl=(yy,mm)=>{const l=new Date(yy,mm,0).getDate();return yy+'-'+pd2(mm)+'-'+pd2(Math.min(b.day,l))};let d=cl(y,m);if(d<today()){const nm=new Date(y,m,1);d=cl(nm.getFullYear(),nm.getMonth()+1)}return d};
 const totalMoney=()=>S.accounts.reduce((t,a)=>t+(+a.balance||0),0);
@@ -161,7 +162,7 @@ function life(){
   <div class="card"><h2>Add task</h2><div class="form">${I('text','Task (e.g. Message Sarah)')}${I('due','Due (date)','date')}${SEL('category',Object.entries(TC))}<button class="btn g" data-a="atodo">Add task</button></div>
   ${todos.length?todos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div><small class="mu">${t.due?fdm(t.due)+' · '+countdown(t.due):''} ${!t.done&&t.due&&t.due<today()?'· overdue':''}</small></div><span class="tag">${t.category||'personal'}</span>${del('todos',t.id)}</div>`).join(''):empty('No tasks yet.')}</div>
   <div class="card"><h2>Add event</h2><div class="form">${I('name','Event')}${I('date','Date','date')}${SEL('category',Object.entries(C))}<button class="btn g" data-a="addevent">Add event</button></div>
-  ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>${habitsCard()}`;
+  ${evs.length?evs.map(e=>`<div class="row"><div class="d"><div>${esc(e.name)}</div><small class="mu">${fdm(e.date)} · ${countdown(e.date)}</small></div><span class="tag">${C[e.category]||e.category}</span>${del('events',e.id)}</div>`).join(''):empty('No events yet.')}</div>${habitsCard()}${shoppingCard()}`;
 }
 function money(){
   const hold=totalMoney(),billsTotal=S.bills.reduce((t,b)=>t+(+b.amt||0),0),debt=S.loans.reduce((t,l)=>t+(+l.balance||0),0),mp=S.loans.reduce((t,l)=>t+(+l.payment||0),0);
@@ -241,6 +242,7 @@ function buildICS(){
   S.events.forEach(e=>evs.push({summary:e.name,date:e.date}));
   S.bills.forEach(b=>{const d=nextDue(b);if(d>=today()&&d<=addDay(today(),90))evs.push({summary:b.name+' due',date:d})});
   S.goals.forEach(g=>{if(g.deadline)evs.push({summary:g.title+' deadline',date:g.deadline})});
+  S.plan.forEach(p=>{const r=S.recipes.find(r=>r.id==p.recipeId);if(r)evs.push({summary:'Cook '+r.name+' ('+p.meal+')',date:p.date})});
   const stamp=now.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';
   const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Life//Reminders//EN'];
   evs.forEach(e=>ics.push('BEGIN:VEVENT','UID:'+uid()+'@life','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+e.date.replace(/-/g,''),'SUMMARY:'+e.summary.replace(/([,;\\])/g,'\\$1'),'END:VEVENT'));
@@ -252,12 +254,39 @@ function downloadICS(){
   a.href=URL.createObjectURL(blob);a.download='life-reminders.ics';a.click();URL.revokeObjectURL(a.href);
   msg='Calendar file downloaded.';draw();
 }
+const parseIngredients=t=>t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{const m=l.match(/^(\d+(?:\.\d+)?)\s+(.*)$/);return m?{qty:+m[1],item:m[2]}:{qty:null,item:l}});
+function shoppingCard(){
+  return `<div class="card"><h2>Shopping list</h2><div class="form">${I('text','Add item')}<button class="btn g" data-a="addshop">Add</button></div>
+  ${S.shopping.length?S.shopping.map(x=>`<div class="row"><input type="checkbox" data-a="sdone" data-id="${x.id}" ${x.done?'checked':''}><div class="d"><div style="${x.done?'text-decoration:line-through':''}">${esc(x.text)}</div></div>${del('shopping',x.id)}</div>`).join(''):empty('Your shopping list is empty. Plan meals to generate ingredients.')}</div>`;
+}
+function genPlan(){
+  const weekEnd=addDay(today(),7);
+  const plan=S.plan.filter(p=>p.date>=today()&&p.date<=weekEnd);
+  S.shopping=S.shopping.filter(x=>!x.gen);
+  const agg={};
+  plan.forEach(p=>{const r=S.recipes.find(r=>r.id==p.recipeId);if(!r)return;const factor=(p.servings||r.servings||1)/(r.servings||1);
+    r.ingredients.forEach(ing=>{const key=(ing.item||'').toLowerCase();if(!agg[key])agg[key]={item:ing.item,qty:0};agg[key].qty+=(ing.qty||0)*factor;});});
+  Object.values(agg).forEach(a=>{const qty=a.qty?Math.round(a.qty*100)/100+' ':'';S.shopping.push({id:uid(),text:qty+a.item,done:false,gen:true})});
+  plan.forEach(p=>{const r=S.recipes.find(r=>r.id==p.recipeId);if(!r)return;const text=`Cook ${r.name} (${p.meal})`;
+    if(!S.todos.some(t=>t.text==text&&t.due==p.date))S.todos.push({id:uid(),text,due:p.date,done:false,category:'personal'})});
+  msg=`Added ${Object.keys(agg).length} shopping items and ${plan.length} meal to-do${plan.length==1?'':'s'}.`;
+  save();draw();
+}
+function meals(){
+  const weekEnd=addDay(today(),7);
+  const plan=[...S.plan].filter(p=>p.date>=today()&&p.date<=weekEnd).sort((a,b)=>a.date.localeCompare(b.date));
+  return `<div class="card"><h2>Add recipe</h2><div class="form">${I('name','Recipe name')}${I('servings','Servings','number','min="1"')}<textarea name="ingredients" id="recipeIng" placeholder="Ingredients, one per line — e.g. 2 cups rice&#10;500 g chicken"></textarea><button class="btn g" data-a="addrecipe">Add recipe</button></div>
+  ${S.recipes.length?S.recipes.map(r=>`<div class="card" style="margin:8px 0;padding:12px"><div class="hl"><b>${esc(r.name)}</b><span class="mu">${r.servings} servings</span></div><small class="mu">${r.ingredients.map(i=>esc((i.qty?i.qty+' ':'')+i.item)).join(' · ')}</small>${del('recipes',r.id)}</div>`).join(''):empty('Paste a recipe to get started.')}</div>
+  <div class="card"><h2>Plan meals (next 7 days)</h2><div class="form">${I('date','Date','date')}${SEL('meal',[['lunch','Lunch'],['dinner','Dinner']])}${SEL('recipeId',S.recipes.map(r=>[r.id,r.name]))}${I('servings','Servings','number','min="1"')}<button class="btn g" data-a="addplan">Add to plan</button></div>
+  ${plan.length?plan.map(p=>{const r=S.recipes.find(r=>r.id==p.recipeId);return `<div class="row"><div class="d"><div>${esc(r?r.name:'Recipe')}</div><small class="mu">${fdm(p.date)} · ${p.meal} · ${p.servings} servings</small></div>${del('plan',p.id)}</div>`}).join(''):empty('No meals planned.')}</div>
+  <div class="card"><h2>Generate</h2><p class="mu" style="margin:0 0 8px;font-size:13px">Calculates ingredients for planned meals, adds them to your shopping list, and adds cooking to-dos.</p><div class="form"><button class="btn" data-a="genplan">Generate shopping list &amp; to-dos</button><span class="mu">${esc(msg)}</span></div></div>`;
+}
 function draw(){
   document.getElementById('greet').textContent='Hello'+(S.name?', '+S.name:'')+'!';
   document.getElementById('sub').textContent='Your day at a glance';
   document.getElementById('date').textContent=now.toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
-  document.getElementById('v').innerHTML={ov:home,life:life,money:money,media:media,wellness:wellness}[tab]();
+  document.getElementById('v').innerHTML={ov:home,life:life,money:money,media:media,meals:meals,wellness:wellness}[tab]();
   document.getElementById('modal').innerHTML=settingsModal();
   if(S.location&&!weather&&!weatherLoading)loadWeather();
 }
@@ -288,6 +317,10 @@ document.addEventListener('click',e=>{
   const o=get(b);
   if(a=='atodo'){if(!o.text)return;S.todos.push({id:uid(),text:o.text,due:o.due||'',done:false,category:o.category||'personal'})}
   if(a=='ahabit'){if(!o.name)return;S.habits.push({id:uid(),name:o.name,log:[]})}
+  if(a=='addrecipe'){if(!o.name)return;S.recipes.push({id:uid(),name:o.name,servings:Math.max(1,+o.servings||1),ingredients:parseIngredients(o.ingredients||'')})}
+  if(a=='addplan'){if(!o.date||!o.recipeId)return;S.plan.push({id:uid(),date:o.date,meal:o.meal||'dinner',recipeId:o.recipeId,servings:Math.max(1,+o.servings||2)})}
+  if(a=='addshop'){if(!o.text)return;S.shopping.push({id:uid(),text:o.text,done:false})}
+  if(a=='genplan'){genPlan();return}
   if(a=='addevent'){if(!o.name||!o.date)return;S.events.push({id:uid(),name:o.name,date:o.date,category:o.category||'personal'})}
   if(a=='addacc'){if(!o.name)return;S.accounts.push({id:uid(),name:o.name,balance:num(o.balance)||0})}
   if(a=='addbill'){if(!o.name||!o.amt||!o.day)return;S.bills.push({id:uid(),name:o.name,amt:num(o.amt),day:Math.min(31,Math.max(1,+o.day)),paid:{}})}
@@ -309,6 +342,7 @@ document.addEventListener('change',e=>{
   if(a=='gmonthly'){const x=S.goals.find(x=>x.id==id);if(x)x.monthly=num(b.value)}
   if(a=='mcheck'){const lst=S.media[b.dataset.t],it=lst&&lst.find(x=>x.id==b.dataset.i),c=it&&it.checks[+b.dataset.c];if(c)c.done=b.checked}
   if(a=='hdone'){const h=S.habits.find(x=>x.id==id);if(h){const t=today();h.log=h.log.includes(t)?h.log.filter(d=>d!=t):[...h.log,t]}}
+  if(a=='sdone'){const x=S.shopping.find(x=>x.id==id);if(x)x.done=b.checked}
   save();draw();
 });
 if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
