@@ -1,4 +1,4 @@
-const CACHE = 'life-v6';
+const CACHE = 'life-v9';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './vendor/pdf.min.mjs', './vendor/pdf.worker.min.mjs'];
 
 self.addEventListener('install', e => {
