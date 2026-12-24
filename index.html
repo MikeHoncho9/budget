@@ -80,8 +80,11 @@ textarea{width:100%;min-height:70px;resize:vertical}
 .modal .card{width:100%;max-width:420px;margin:0}
 @media(max-width:560px){input,select,textarea{font-size:16px}main{padding:6px 10px 30px}header.top{padding:14px 10px 6px}}
 @media(max-width:560px){nav button{font-size:12px;padding:10px 2px}}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}
+.headright{display:flex;align-items:center;gap:8px;justify-content:flex-end}
+#wchip{white-space:nowrap}
 </style></head><body>
-<header class="top"><div><h1 id="greet"></h1><div class="mu" id="sub"></div></div><div><div id="date"></div><button class="gear" data-a="settings" title="Settings">⚙</button></div></header>
+<header class="top"><div><h1 id="greet"></h1><div class="mu" id="sub"></div></div><div class="headright"><span id="wchip"></span><div id="date"></div><button class="gear" data-a="settings" title="Settings">⚙</button></div></header>
 <main id="v"></main>
 <nav id="nav"></nav>
 <div id="modal"></div>
@@ -115,9 +118,6 @@ const totalMoney=()=>S.accounts.reduce((t,a)=>t+(+a.balance||0),0);
 const weekBills=(from,to)=>S.bills.filter(b=>{const d=nextDue(b);return d>=from&&d<=to&&!(b.paid||{})[d.slice(0,7)]});
 
 function home(){
-  const hold=totalMoney(),low=S.lowBalance||200,weekEnd=addDay(today(),7);
-  const due=weekBills(today(),weekEnd),dueSum=due.reduce((t,b)=>t+(+b.amt||0),0);
-  const billsTotal=S.bills.reduce((t,b)=>t+(+b.amt||0),0);
   const todayTodos=S.todos.filter(t=>t.due&&t.due<=today()),doneToday=todayTodos.filter(t=>t.done).length;
   const todayEvents=S.events.filter(e=>e.date===today());
   const days=[];
@@ -126,20 +126,17 @@ function home(){
     days.push(`<div class="slide ${i==0?'today':''}"><b>${i==0?'Today':i==1?'Tomorrow':fdm(d)}</b><small>${d.slice(8)}/${d.slice(5,7)}</small><div style="margin-top:6px">${items.length?items.slice(0,3).map(x=>`<div>${esc(x)}</div>`).join('')+(items.length>3?`<small>+${items.length-3} more</small>`:''):empty('Nothing planned')}</div></div>`);
   }
   const latest=S.journal[0];
-  return `<div class="money-card"><small>Total money</small><b>${eur(hold)}</b><div class="mu" style="margin-top:4px">${eur(dueSum)} in bills due in the next 7 days${hold<low?` · <span class="tag b">Low balance</span>`:''}</div></div>
-  <div class="grid">
-    <div class="stat"><small>Bills · 7 days</small><b class="neg">${eur(dueSum)}</b></div>
-    <div class="stat"><small>Left after bills</small><b class="${(S.income||0)-billsTotal<0?'neg':'pos'}">${eur((S.income||0)-billsTotal)}</b></div>
-    <div class="stat"><small>Expected income</small><b>${eur(S.income||0)}/mo</b></div>
-  </div>
-  ${weatherCard()}
-  <div class="card"><h2>Today <span class="mu">${doneToday}/${todayTodos.length} done</span></h2>
+  const miniGoal=g=>{const pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0;
+    return `<div class="goal" style="padding:6px 0"><div class="hl"><span>${esc(g.title)}</span><b>${pct}%</b></div><div class="pb"><i style="width:${pct}%"></i></div><small class="mu">${g.deadline?countdown(g.deadline):g.target?eur(g.saved)+' of '+eur(g.target):''}</small></div>`};
+  return `<div class="split">
+  <div class="card"><h2>To-do <span class="mu">${doneToday}/${todayTodos.length} done</span></h2>
   ${todayTodos.length?todayTodos.map(t=>`<div class="row"><input type="checkbox" data-a="tdone" data-id="${t.id}" ${t.done?'checked':''}><div class="d"><div style="${t.done?'text-decoration:line-through':''}">${esc(t.text)}</div>${t.due<today()?`<small class="neg">overdue · ${countdown(t.due)}</small>`:`<small class="mu">${countdown(t.due)}</small>`}</div></div>`).join(''):empty('Nothing due today.')}
   ${todayEvents.map(e=>`<div class="row"><div class="d">${esc(e.name)}</div><span class="tag">${e.category}</span></div>`).join('')}</div>
+  <div class="card"><h2>Goals</h2>${S.goals.length?S.goals.map(miniGoal).join(''):empty('Add a goal below — a holiday, a car, a house.')}</div></div>
   <div class="card"><h2>Week ahead</h2><div class="slider">${days.join('')}</div></div>
   <div class="card"><h2>Journal</h2><textarea id="journal" placeholder="Write a little note…"></textarea><div class="form"><button class="btn g" data-a="savejournal">Save note</button><span class="mu">${latest?'Last: '+esc(latest.text).slice(0,60):''}</span></div></div>
-  <div class="card"><h2>Goals</h2><div class="form">${I('title','Goal (e.g. Buy a car)')}${I('target','Target €','number','step="0.01"')}${I('saved','Saved €','number','step="0.01"')}${I('monthly','Per month €','number','step="0.01"')}${I('deadline','Deadline','date')}<button class="btn g" data-a="addgoal">Add goal</button></div>
-  ${S.goals.length?S.goals.map(goalRow).join(''):empty('Add a goal — a holiday, a car, a house.')}</div>`;
+  <div class="card"><h2>Goals · add &amp; track</h2><div class="form">${I('title','Goal (e.g. Buy a car)')}${I('target','Target €','number','step="0.01"')}${I('saved','Saved €','number','step="0.01"')}${I('monthly','Per month €','number','step="0.01"')}${I('deadline','Deadline','date')}<button class="btn g" data-a="addgoal">Add goal</button></div>
+  ${S.goals.length?S.goals.map(goalRow).join(''):''}</div>`;
 }
 function goalRow(g){
   const pct=g.target?Math.min(100,Math.round(g.saved/g.target*100)):0,left=Math.max(0,(g.target||0)-(g.saved||0));
@@ -220,13 +217,6 @@ async function loadWeather(){
   weatherLoading=false;
   draw();
 }
-function weatherCard(){
-  if(!S.location)return `<div class="card"><h2>Weather</h2>${empty('Set your city in Settings (⚙) to see the forecast.')}</div>`;
-  if(weather&&weather.error)return `<div class="card"><h2>Weather</h2>${empty('Could not load weather for '+esc(S.location)+'.')}</div>`;
-  if(!weather)return `<div class="card"><h2>Weather</h2>${empty('Loading forecast for '+esc(S.location)+'…')}</div>`;
-  const d=weather.daily;
-  return `<div class="card"><h2>Weather in ${esc(weather.city)}</h2>${d.time.map((t,i)=>`<div class="row"><div class="d">${fdm(t)}</div><span>${WX(d.weathercode[i])}</span><span class="amt">${Math.round(d.temperature_2m_max[i])}° / ${Math.round(d.temperature_2m_min[i])}°</span></div>`).join('')}</div>`;
-}
 function wellness(){
   const idx=Math.floor((now-new Date(now.getFullYear(),0,0))/864e5)%AFF.length;
   const mm=String(Math.floor(medLeft/60)).padStart(2,'0'),ss=String(medLeft%60).padStart(2,'0');
@@ -285,6 +275,7 @@ function draw(){
   document.getElementById('greet').textContent='Hello'+(S.name?', '+S.name:'')+'!';
   document.getElementById('sub').textContent='Your day at a glance';
   document.getElementById('date').textContent=now.toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+  document.getElementById('wchip').innerHTML=weather&&weather.daily?`${WX(weather.daily.weathercode[0])} ${Math.round(weather.daily.temperature_2m_max[0])}°`:'';
   document.getElementById('nav').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" data-a="tab" data-id="${k}">${l}</button>`).join('');
   document.getElementById('v').innerHTML={ov:home,life:life,money:money,media:media,meals:meals,wellness:wellness}[tab]();
   document.getElementById('modal').innerHTML=settingsModal();
